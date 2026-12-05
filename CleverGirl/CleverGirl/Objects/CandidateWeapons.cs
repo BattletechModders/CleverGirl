@@ -1,9 +1,6 @@
-﻿using BattleTech;
-using BattleTech.StringInterpolation;
-using CleverGirlAIDamagePrediction;
+﻿using CleverGirlAIDamagePrediction;
 using CustAmmoCategories;
 using IRBTModUtils;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -76,6 +73,7 @@ namespace CleverGirl
                 List<AmmoModePair> firingMethods = rawWeapon.getAvaibleFiringMethods();
                 if (firingMethods != null && firingMethods.Count > 0)
                 {
+                    AmmoModePair currentAmmoMode = rawWeapon.getCurrentAmmoMode();
                     foreach (AmmoModePair item in rawWeapon.getAvaibleFiringMethods())
                     {
                         rawWeapon.ApplyAmmoMode(item);
@@ -89,6 +87,7 @@ namespace CleverGirl
                             if (!canAttack) { canAttack = true; }
                         }
                     }
+                    rawWeapon.ApplyAmmoMode(currentAmmoMode);
                 }
 
                 if (canAttack)
