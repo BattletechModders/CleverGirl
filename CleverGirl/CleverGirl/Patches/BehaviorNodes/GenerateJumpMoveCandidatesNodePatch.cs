@@ -14,7 +14,7 @@ namespace CleverGirl.Patches
         [HarmonyPostfix]
         static void Postfix(GenerateJumpMoveCandidatesNode __instance, ref BehaviorTreeResults __result)
         {
-            Mod.Log.Trace?.Write("CJMCN:T - entered");
+            Mod.Log.Trace?.Log("CJMCN:T - entered");
 
             BehaviorTree nodeBehaviorTree = __instance.tree;
             AbstractActor nodeContextUnit = __instance.unit;
@@ -26,23 +26,23 @@ namespace CleverGirl.Patches
 
                 float acceptableHeat = AIUtil.GetAcceptableHeatLevelForMech(mech);
                 float currentHeat = (float)mech.CurrentHeat;
-                Mod.Log.Info?.Write($"CJMCN:T - === actor:{mech.DistinctId()} has currentHeat:{currentHeat} and acceptableHeat:{acceptableHeat}");
+                Mod.Log.Info?.Log($"CJMCN:T - === actor:{mech.DistinctId()} has currentHeat:{currentHeat} and acceptableHeat:{acceptableHeat}");
 
                 List<PathNode> sampledPathNodes = nodeContextUnit.JumpPathing.GetSampledPathNodes();
-                Mod.Log.Info?.Write($"CJMCN:T - calculating {sampledPathNodes.Count} nodes");
+                Mod.Log.Info?.Log($"CJMCN:T - calculating {sampledPathNodes.Count} nodes");
                 for (int i = 0; i < sampledPathNodes.Count; i++)
                 {
                     Vector3 candidatePos = sampledPathNodes[i].Position;
                     float distanceBetween2D = AIUtil.Get2DDistanceBetweenVector3s(candidatePos, nodeContextUnit.CurrentPosition);
                     float distanceBetween3D = Vector3.Distance(candidatePos, nodeContextUnit.CurrentPosition);
-                    Mod.Log.Info?.Write($"CJMCN:T - calculated distances 2D:'{distanceBetween2D}' 3D:'{distanceBetween3D} ");
+                    Mod.Log.Info?.Log($"CJMCN:T - calculated distances 2D:'{distanceBetween2D}' 3D:'{distanceBetween3D} ");
                     if (distanceBetween2D >= 1f)
                     {
                         float magnitude = (candidatePos - nodeContextUnit.CurrentPosition).magnitude;
                         float jumpHeat = (float)mech.CalcJumpHeat(magnitude);
-                        Mod.Log.Info?.Write($"CJMCN:T - calculated jumpHeat:'{jumpHeat}' from magnitude:'{magnitude}. ");
+                        Mod.Log.Info?.Log($"CJMCN:T - calculated jumpHeat:'{jumpHeat}' from magnitude:'{magnitude}. ");
 
-                        Mod.Log.Info?.Write($"CJMCN:T - comparing heat: [jumpHeat:'{jumpHeat}' + currentHeat:'{currentHeat}'] <= acceptableHeat:'{acceptableHeat}. ");
+                        Mod.Log.Info?.Log($"CJMCN:T - comparing heat: [jumpHeat:'{jumpHeat}' + currentHeat:'{currentHeat}'] <= acceptableHeat:'{acceptableHeat}. ");
                         if (jumpHeat + (float)mech.CurrentHeat <= acceptableHeat)
                         {
 
@@ -58,13 +58,13 @@ namespace CleverGirl.Patches
                                     {
 
                                         // Skip this loop iteration if 
-                                        Mod.Log.Info?.Write($"CJMCN:T - candidate outside of constraint region, ignoring.");
+                                        Mod.Log.Info?.Log($"CJMCN:T - candidate outside of constraint region, ignoring.");
                                         goto CANDIDATE_OUTSIDE_REGION;
                                     }
                                 }
                             }
 
-                            Mod.Log.Info?.Write($"CJMCN:T - adding candidate position:{candidatePos}");
+                            Mod.Log.Info?.Log($"CJMCN:T - adding candidate position:{candidatePos}");
                             nodeBehaviorTree.movementCandidateLocations.Add(new MoveDestination(sampledPathNodes[i], MoveType.Jumping));
                         }
                     }

@@ -1,10 +1,12 @@
 ﻿using CustAmmoCategories;
+using HBS.Logging;
 using IRBTModUtils.CustomInfluenceMap;
-using IRBTModUtils.Logging;
+using ModTek.Public;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 
 namespace CleverGirl
@@ -15,39 +17,36 @@ namespace CleverGirl
 
         public const string HarmonyPackage = "us.frostraptor.CleverGirl";
 
-        public static DeferringLogger Log;
-        public static DeferringLogger AttackEvalLog;
-        public static DeferringLogger MeleeLog;
+        public static NullableLogger Log = NullableLogger.GetLogger("CleverGirl", NullableLogger.TraceLogLevel);
+        public static NullableLogger AttackEvalLog = NullableLogger.GetLogger("CleverGirl-AttackEval", NullableLogger.TraceLogLevel);
+        public static NullableLogger MeleeLog = NullableLogger.GetLogger("CleverGirl-Melee", NullableLogger.TraceLogLevel);
+
         public static string ModDir;
         public static ModConfig Config;
 
-        public static readonly Random Random = new Random();
+        public static readonly Random Random = new();
 
         public static void Init(string modDirectory, string settingsJSON)
         {
             ModDir = modDirectory;
+            Log.Debug?.Log($"ModDir is:{modDirectory}");
+            Assembly asm = Assembly.GetExecutingAssembly();
+            FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
+            Log.Info?.Log($"Assembly version: {fvi.FileVersion}");
 
-            Exception settingsE;
             try
             {
-                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsJSON);
+                string settingsFile = Path.Combine(modDirectory, "settings.json");
+                using StreamReader reader = new(settingsFile);
+                string settingsText = reader.ReadToEnd();
+                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsText);
             }
             catch (Exception e)
             {
-                settingsE = e;
                 Mod.Config = new ModConfig();
+                Log.Warning?.Log($"Failed to read settings file!", e);
             }
-
-            Log = new DeferringLogger(modDirectory, "clever_girl", Mod.Config.Debug, Mod.Config.Trace);
-            AttackEvalLog = new DeferringLogger(modDirectory, "clever_girl.unit_attack_eval", Mod.Config.Debug, Mod.Config.Trace);
-            MeleeLog = new DeferringLogger(modDirectory, "clever_girl.melee", Mod.Config.Debug, Mod.Config.Trace);
-
-            Assembly asm = Assembly.GetExecutingAssembly();
-            FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
-            Log.Info?.Write($"Assembly version: {fvi.FileVersion}");
-
-            Log.Debug?.Write($"ModDir is:{modDirectory}");
-            Log.Debug?.Write($"mod.json settings are:({settingsJSON})");
+            //Mod.Config.Init();
             Mod.Config.LogConfig();
 
             // Initialize custom components
@@ -81,7 +80,7 @@ namespace CleverGirl
         {
             try
             {
-                Mod.Log.Info?.Write(" -- Checking for RolePlayer Integration -- ");
+                Mod.Log.Info?.Log(" -- Checking for RolePlayer Integration -- ");
                 Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
                 foreach (Assembly assembly in assemblies)
                 {
@@ -91,7 +90,7 @@ namespace CleverGirl
                         Type managerType = assembly.GetType("RolePlayer.BehaviorVariableManager");
                         if (managerType == null)
                         {
-                            Mod.Log.Warn?.Write("  Failed to find RolePlayer.BehaviorVariableManager.getBehaviourVariable - RP behavior variables will be ignored!");
+                            Mod.Log.Warning?.Log("  Failed to find RolePlayer.BehaviorVariableManager.getBehaviourVariable - RP behavior variables will be ignored!");
                             return;
                         }
 
@@ -99,7 +98,7 @@ namespace CleverGirl
                         ModState.RolePlayerBehaviorVarManager = instancePropertyType.GetValue(null);
                         if (ModState.RolePlayerBehaviorVarManager == null)
                         {
-                            Mod.Log.Warn?.Write("  Failed to get RolePlayer.BehaviorVariableManager instance!");
+                            Mod.Log.Warning?.Log("  Failed to get RolePlayer.BehaviorVariableManager instance!");
                             return;
                         }
 
@@ -107,57 +106,57 @@ namespace CleverGirl
                         ModState.RolePlayerGetBehaviorVar = managerType.GetMethod("getBehaviourVariable", new Type[] { typeof(AbstractActor), typeof(BehaviorVariableName) });
 
                         if (ModState.RolePlayerGetBehaviorVar != null)
-                            Mod.Log.Info?.Write("  Successfully linked with RolePlayer");
+                            Mod.Log.Info?.Log("  Successfully linked with RolePlayer");
                         else
-                            Mod.Log.Warn?.Write("  Failed to find RolePlayer.BehaviorVariableManager.getBehaviourVariable - RP behavior variables will be ignored!");
+                            Mod.Log.Warning?.Log("  Failed to find RolePlayer.BehaviorVariableManager.getBehaviourVariable - RP behavior variables will be ignored!");
 
                     }
                 }
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Error trying to initialize RolePlayer link!");
+                Mod.Log.Error?.Log("Error trying to initialize RolePlayer link!", e);
             }
         }
 
         private static void InitInfluenceMapFactors()
         {
-            Mod.Log.Info?.Write($"Checking for relevant types in all assemblies");
+            Mod.Log.Info?.Log($"Checking for relevant types in all assemblies");
             // Record custom types from mods
             foreach (var factor in CustomFactors.GetCustomAllyFactors())
             {
-                Mod.Log.Info?.Write($"Adding ally factor: {factor.GetType().FullName}");
+                Mod.Log.Info?.Log($"Adding ally factor: {factor.GetType().FullName}");
                 ModState.CustomAllyFactors.Add(factor);
             }
             foreach (var factor in CustomFactors.GetCustomHostileFactors())
             {
-                Mod.Log.Info?.Write($"Adding hostile factor: {factor.GetType().FullName}");
+                Mod.Log.Info?.Log($"Adding hostile factor: {factor.GetType().FullName}");
                 ModState.CustomHostileFactors.Add(factor);
             }
             foreach (var factor in CustomFactors.GetCustomPositionFactors())
             {
-                Mod.Log.Info?.Write($"Adding position factor: {factor.GetType().FullName}");
+                Mod.Log.Info?.Log($"Adding position factor: {factor.GetType().FullName}");
                 ModState.CustomPositionFactors.Add(factor);
             }
 
             // Record removals from mods
             foreach (var factor in CustomFactors.GetRemovedAllyFactors())
             {
-                Mod.Log.Info?.Write($"Removing ally factor: {factor.GetType().FullName}");
+                Mod.Log.Info?.Log($"Removing ally factor: {factor.GetType().FullName}");
                 ModState.AllyFactorsToRemove.Add(factor);
             }
             foreach (var factor in CustomFactors.GetRemovedHostileFactors())
             {
-                Mod.Log.Info?.Write($"Removing hostile factor: {factor.GetType().FullName}");
+                Mod.Log.Info?.Log($"Removing hostile factor: {factor.GetType().FullName}");
                 ModState.HostileFactorsToRemove.Add(factor);
             }
             foreach (var factor in CustomFactors.GetRemovedPositionFactors())
             {
-                Mod.Log.Info?.Write($"Removing position factor: {factor.GetType().FullName}");
+                Mod.Log.Info?.Log($"Removing position factor: {factor.GetType().FullName}");
                 ModState.PositionFactorsToRemove.Add(factor);
             }
 
-            Mod.Log.Info?.Write($" -- Done checking for influence factors");
+            Mod.Log.Info?.Log($" -- Done checking for influence factors");
         }
 
     }

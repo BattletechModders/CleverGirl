@@ -19,17 +19,17 @@ namespace CleverGirl.Patches
 			InfluenceMapPositionFactor[] ___positionalFactors = __instance.positionalFactors;
 
             List<InfluenceMapAllyFactor> mergedAllyFactors = new List<InfluenceMapAllyFactor>(___allyFactors);
-			Mod.Log.Info?.Write($"Adding {ModState.CustomAllyFactors.Count} custom ally factors to influence map.");
+			Mod.Log.Info?.Log($"Adding {ModState.CustomAllyFactors.Count} custom ally factors to influence map.");
 			mergedAllyFactors.AddRange(ModState.CustomAllyFactors);
 			__instance.allyFactors = mergedAllyFactors.ToArray();
 
 			List<InfluenceMapHostileFactor> mergedHostileFactors = new List<InfluenceMapHostileFactor>(___hostileFactors);
-			Mod.Log.Info?.Write($"Adding {ModState.CustomHostileFactors.Count} custom hostile factors to influence map.");
+			Mod.Log.Info?.Log($"Adding {ModState.CustomHostileFactors.Count} custom hostile factors to influence map.");
 			mergedHostileFactors.AddRange(ModState.CustomHostileFactors); 
             __instance.hostileFactors = mergedHostileFactors.ToArray();
 
             List<InfluenceMapPositionFactor> mergedPositionalFactors = new List<InfluenceMapPositionFactor>(___positionalFactors);
-			Mod.Log.Info?.Write($"Adding {ModState.CustomPositionFactors.Count} custom position factors to influence map.");
+			Mod.Log.Info?.Log($"Adding {ModState.CustomPositionFactors.Count} custom position factors to influence map.");
 			mergedPositionalFactors.AddRange(ModState.CustomPositionFactors);
             __instance.positionalFactors = mergedPositionalFactors.ToArray();
 
@@ -46,12 +46,12 @@ namespace CleverGirl.Patches
         {
 			if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write("AIU:CDT:Post");
+            Mod.Log.Trace?.Log("AIU:CDT:Post");
 
 			float realtimeSinceStartup = Time.realtimeSinceStartup;
 			if (__instance.evaluationCoroutine == null)
 			{
-				Mod.Log.Info?.Write("Generating new CompoundInfluenceMapEvaluator");
+				Mod.Log.Info?.Log("Generating new CompoundInfluenceMapEvaluator");
 				CompoundInfluenceMapEvaluator cime = new CompoundInfluenceMapEvaluator(__instance);
 				__instance.evaluationCoroutine = new GraphCoroutine(cime.IncrementalEvaluate());
             }
@@ -61,7 +61,7 @@ namespace CleverGirl.Patches
                 __instance.evaluationCoroutine.Update();
 				if (__instance.evaluationComplete)
 				{
-                    Mod.Log.Info?.Write("Evaluation complete, destroying coroutine");
+                    Mod.Log.Info?.Log("Evaluation complete, destroying coroutine");
                     __instance.evaluationCoroutine = null;
 					break;
 				}

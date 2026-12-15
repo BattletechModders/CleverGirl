@@ -18,8 +18,8 @@ namespace CleverGirl.Helper {
         public static float MakeAttackOrderForTarget(AbstractActor attackerAA, ICombatant target, 
             bool isStationary, out AttackOrder order)
         {
-            Mod.Log.Debug?.Write("");
-            Mod.Log.Debug?.Write($"Evaluating AttackOrder isStationary: {isStationary} " +
+            Mod.Log.Debug?.Log("");
+            Mod.Log.Debug?.Log($"Evaluating AttackOrder isStationary: {isStationary} " +
                 $"from {attackerAA.DistinctId()} at pos: {attackerAA.CurrentPosition} rot: {attackerAA.CurrentRotation} " +
                 $"against {target.DistinctId()} at pos: {target.CurrentPosition} rot: {target.CurrentRotation}");
 
@@ -40,11 +40,11 @@ namespace CleverGirl.Helper {
             if (behaviorAcceptableHeatLevel > 1)
             {
                 acceptableHeat *= behaviorAcceptableHeatLevel;
-                Mod.Log.Debug?.Write($" heat: current: {currentHeat} behaviorAcceptableHeatLevel: {behaviorAcceptableHeatLevel} acceptable: {acceptableHeat}");
+                Mod.Log.Debug?.Log($" heat: current: {currentHeat} behaviorAcceptableHeatLevel: {behaviorAcceptableHeatLevel} acceptable: {acceptableHeat}");
             }
             else
             {
-                Mod.Log.Debug?.Write($" heat: current: {currentHeat} acceptable: {acceptableHeat}");
+                Mod.Log.Debug?.Log($" heat: current: {currentHeat} acceptable: {acceptableHeat}");
             }
             // float weaponToHitThreshold = attackerAA.BehaviorTree.weaponToHitThreshold;
 
@@ -64,16 +64,16 @@ namespace CleverGirl.Helper {
 
             // Evaluate ranged attacks 
             //if (targetIsEvasive && attackerAA.UnitType == UnitType.Mech) {
-            //    Mod.Log.Debug?.Write($"Checking evasive shots against target, needs {evasiveToHitFraction} or higher to be included.");
+            //    Mod.Log.Debug?.Log($"Checking evasive shots against target, needs {evasiveToHitFraction} or higher to be included.");
             //    weaponSetsByAttackType[0] = AEHelper.MakeWeaponSetsForEvasive(candidateWeapons.RangedWeapons, evasiveToHitFraction, target, attackerAA.CurrentPosition);
             //} else {
-            //    Mod.Log.Debug?.Write($"Checking non-evasive target.");
+            //    Mod.Log.Debug?.Log($"Checking non-evasive target.");
             //    weaponSetsByAttackType[0] = AEHelper.MakeWeaponSets(candidateWeapons.RangedWeapons);
             //}
             AbstractActor targetActor = target as AbstractActor;
 
             weaponSetsByAttackType[0] = AEHelper.MakeRangedWeaponSets(candidateWeapons.RangedWeapons, target, attackerAA.CurrentPosition);
-            Mod.Log.Debug?.Write($"Ranged attack weaponSets:{weaponSetsByAttackType[0].Count}");
+            Mod.Log.Debug?.Log($"Ranged attack weaponSets:{weaponSetsByAttackType[0].Count}");
 
             Vector3 bestMeleePosition = Vector3.zero;
             if (attackerMech != null && targetActor != null)
@@ -83,7 +83,7 @@ namespace CleverGirl.Helper {
                     attackerMech.FindBestPositionToMeleeFrom(targetActor, meleeDestsForTarget) : Vector3.zero;
                 weaponSetsByAttackType[1] = MakeMeleeWeaponSets(attackerMech, targetActor, bestMeleePosition, candidateWeapons); 
             }
-            Mod.Log.Debug?.Write($"BestMeleePosition: {bestMeleePosition} has weaponSets:{weaponSetsByAttackType[1].Count}");
+            Mod.Log.Debug?.Log($"BestMeleePosition: {bestMeleePosition} has weaponSets:{weaponSetsByAttackType[1].Count}");
 
             Vector3 bestDFAPosition = Vector3.zero;
             if (attackerMech != null && targetActor != null)
@@ -94,13 +94,13 @@ namespace CleverGirl.Helper {
                     attackerMech.FindBestPositionToMeleeFrom(targetActor, dfaDestsForTarget) : Vector3.zero;
                 weaponSetsByAttackType[2] = MakeDFAWeaponSets(attackerMech, targetActor, bestDFAPosition, candidateWeapons);
             }
-            Mod.Log.Debug?.Write($"BestDFAPosition: {bestDFAPosition} has weaponSets:{weaponSetsByAttackType[2].Count}");
+            Mod.Log.Debug?.Log($"BestDFAPosition: {bestDFAPosition} has weaponSets:{weaponSetsByAttackType[2].Count}");
 
             List<AmmoModeAttackEvaluation> list = AEHelper.EvaluateAttacks(attackerAA, target, weaponSetsByAttackType, attackerAA.CurrentPosition, target.CurrentPosition, targetIsEvasive);
-            Mod.Log.Debug?.Write($"AEHelper found {list.Count} different attack solutions after evaluating attacks");
+            Mod.Log.Debug?.Log($"AEHelper found {list.Count} different attack solutions after evaluating attacks");
 
             // This code does nothing except spam a lot of info in the logs, the predicted values aren't even correct for later in the decision tree.
-            if (Mod.Log.IsTrace)
+            if (Mod.Log.Trace != null)
             {
                 float bestRangedEDam = 0f;
                 float bestMeleeEDam = 0f;
@@ -108,7 +108,7 @@ namespace CleverGirl.Helper {
                 for (int m = 0; m < list.Count; m++)
                 {
                     AmmoModeAttackEvaluation attackEvaluation = list[m];
-                    Mod.Log.Trace?.Write(
+                    Mod.Log.Trace?.Log(
                         $"Attack Evaluation result {m} of type {attackEvaluation.AttackType} with {attackEvaluation.WeaponAmmoModes.Count} weapons, " +
                         $"damage EV of {attackEvaluation.ExpectedDamage}, heat {attackEvaluation.HeatGenerated}");
                     switch (attackEvaluation.AttackType)
@@ -128,7 +128,7 @@ namespace CleverGirl.Helper {
                     }
                 }
 
-                Mod.Log.Trace?.Write($"Best values prior to pruning - shooting: {bestRangedEDam}  melee: {bestMeleeEDam}  dfa: {bestDFAEDam}");
+                Mod.Log.Trace?.Log($"Best values prior to pruning - shooting: {bestRangedEDam}  melee: {bestMeleeEDam}  dfa: {bestDFAEDam}");
             }
 
             float targetMaxArmorFractionFromHittableLocations = AttackEvaluator.MaxDamageLevel(attackerAA, target);
@@ -137,7 +137,7 @@ namespace CleverGirl.Helper {
             //float existingTargetDamageForOverheat = BehaviorHelper.GetBehaviorVariableValue(attackerAA.BehaviorTree, BehaviorVariableName.Float_ExistingTargetDamageForOverheatAttack).FloatVal;
             float existingTargetDamageForDFA = BehaviorHelper.GetBehaviorVariableValue(attackerAA.BehaviorTree, BehaviorVariableName.Float_ExistingTargetDamageForDFAAttack).FloatVal;
             float maxAllowedLegDamageForDFA = BehaviorHelper.GetBehaviorVariableValue(attackerAA.BehaviorTree, BehaviorVariableName.Float_OwnMaxLegDamageForDFAAttack).FloatVal;
-            Mod.Log.Debug?.Write($"  BehVars => ExistingTargetDamageForDFAAttack: {existingTargetDamageForDFA}  OwnMaxLegDamageForDFAAttack: {maxAllowedLegDamageForDFA}");
+            Mod.Log.Debug?.Log($"  BehVars => ExistingTargetDamageForDFAAttack: {existingTargetDamageForDFA}  OwnMaxLegDamageForDFAAttack: {maxAllowedLegDamageForDFA}");
 
              
             List<AmmoModeAttackEvaluation> rejectedDueToOverheat = new List<AmmoModeAttackEvaluation>();
@@ -149,7 +149,7 @@ namespace CleverGirl.Helper {
             // For attacks which caused overheat, can we use less weapons?
             if (Mod.Config.AttemptReducingOverheatSolutions && rejectedDueToOverheat.Any()) 
             {
-                Mod.Log.Debug?.Write($"No solution found, but {rejectedDueToOverheat.Count} overheating solutions exist.");
+                Mod.Log.Debug?.Log($"No solution found, but {rejectedDueToOverheat.Count} overheating solutions exist.");
                 // Loop until we find solution or 100 attempts or list has no AttackEvaluation with weapons left.
                 // Every loop remove one weapon from the weapons list, and if 0 remove the evaluation from the list.
                 int removeLoops = 0;
@@ -157,10 +157,10 @@ namespace CleverGirl.Helper {
                 ConcurrentQueue<AmmoModeAttackEvaluation> overheatSolutions = new ConcurrentQueue<AmmoModeAttackEvaluation>(rejectedDueToOverheat);
                 while (overheatSolutions.TryDequeue(out var attackEvaluation))
                 {
-                    Mod.Log.Debug?.Write($"Iteration #{removeLoops} to find valid solution with no overheating. {overheatSolutions.Count + 1} candidates remain.");
+                    Mod.Log.Debug?.Log($"Iteration #{removeLoops} to find valid solution with no overheating. {overheatSolutions.Count + 1} candidates remain.");
                     List<Weapon> weapons = attackEvaluation.WeaponAmmoModes.Keys.ToList();
                     Weapon randomWeapon = weapons.GetRandomElement();
-                    Mod.Log.Trace?.Write($"Removing random weapon {randomWeapon.UIName} with AmmoMode {attackEvaluation.WeaponAmmoModes[randomWeapon]}");
+                    Mod.Log.Trace?.Log($"Removing random weapon {randomWeapon.UIName} with AmmoMode {attackEvaluation.WeaponAmmoModes[randomWeapon]}");
                     attackEvaluation.WeaponAmmoModes.Remove(randomWeapon);
                     
                     // Rebuild new list of CondensedWeaponAmmoModes
@@ -181,7 +181,7 @@ namespace CleverGirl.Helper {
                     AmmoModeAttackEvaluation evaluation = AEHelper.EvaluateAttack(attackerAA, target, attackerAA.CurrentPosition, target.CurrentPosition, targetIsEvasive, cwams.Values.ToList(), attackEvaluation.AttackType);
                     if (FindFirstValidAttackEvaluation(new List<AmmoModeAttackEvaluation>() { evaluation }, out expectedDamage, out order))
                     {
-                        Mod.Log.Debug?.Write($"Found valid AttackEvaluation after {totalRemoveAttempts} attempts in {removeLoops} loops with expectedDamage {expectedDamage}.");
+                        Mod.Log.Debug?.Log($"Found valid AttackEvaluation after {totalRemoveAttempts} attempts in {removeLoops} loops with expectedDamage {expectedDamage}.");
                         return expectedDamage;
                     }
                     
@@ -193,7 +193,7 @@ namespace CleverGirl.Helper {
 
                     if (++totalRemoveAttempts > 100)
                     {
-                        Mod.Log.Debug?.Write($"Aborting overheat weapons retry loop after {removeLoops} loops with {totalRemoveAttempts} total attempts.");
+                        Mod.Log.Debug?.Log($"Aborting overheat weapons retry loop after {removeLoops} loops with {totalRemoveAttempts} total attempts.");
                         goto failedRemoveLoop;
                     }
                     removeLoops++;
@@ -202,48 +202,48 @@ namespace CleverGirl.Helper {
 
             failedRemoveLoop:
             
-            Mod.Log.Debug?.Write($"Unable to find an AttackOrder with damage for target {target.DistinctId()}.");
+            Mod.Log.Debug?.Log($"Unable to find an AttackOrder with damage for target {target.DistinctId()}.");
             return 0f;
 
             bool FindFirstValidAttackEvaluation(List<AmmoModeAttackEvaluation> attackEvaluations, out float makeAttackOrderForTarget, out AttackOrder order)
             {
-                Mod.Log.Debug?.Write($"Attempting to find first valid attack evaluation out of {attackEvaluations.Count}.");
+                Mod.Log.Debug?.Log($"Attempting to find first valid attack evaluation out of {attackEvaluations.Count}.");
                 // LOGIC: Now, evaluate every set of attacks in the list
                 for (int n = 0; n < attackEvaluations.Count; n++)
                 {
                     AmmoModeAttackEvaluation currentAttackEvaluation = attackEvaluations[n];
-                    Mod.Log.Debug?.Write($" ==== Evaluating attack solution #{n} vs target: {targetActor.DistinctId()}");
-                    Mod.Log.Trace?.Write($"  with weapons {GetWeaponsListString(currentAttackEvaluation)}");
+                    Mod.Log.Debug?.Log($" ==== Evaluating attack solution #{n} vs target: {targetActor.DistinctId()}");
+                    Mod.Log.Trace?.Log($"  with weapons {GetWeaponsListString(currentAttackEvaluation)}");
  
                     if (currentAttackEvaluation.WeaponAmmoModes.Count == 0)
                     {
-                        Mod.Log.Debug?.Write("SOLUTION REJECTED - no weapons!");
+                        Mod.Log.Debug?.Log("SOLUTION REJECTED - no weapons!");
                         continue;
                     }
 
                     // TODO: Does heatGenerated account for jump heat?
                     // TODO: Does not rollup heat!
                     bool willCauseOverheat = currentAttackEvaluation.HeatGenerated + currentHeat > acceptableHeat;
-                    Mod.Log.Debug?.Write($"heat generated: {currentAttackEvaluation.HeatGenerated}  current: {currentHeat}  acceptable: {acceptableHeat}  willOverheat: {willCauseOverheat}");
+                    Mod.Log.Debug?.Log($"heat generated: {currentAttackEvaluation.HeatGenerated}  current: {currentHeat}  acceptable: {acceptableHeat}  willOverheat: {willCauseOverheat}");
                     //if (willCauseOverheat && attackerMech.OverheatWillCauseDeath())
                     //{
-                    //    Mod.Log.Debug?.Write("SOLUTION REJECTED - overheat would cause own death");
+                    //    Mod.Log.Debug?.Log("SOLUTION REJECTED - overheat would cause own death");
                     //    continue;
                     //}
                     if (willCauseOverheat)
                     {
-                        Mod.Log.Info?.Write("SOLUTION REJECTED - would cause overheat.");
+                        Mod.Log.Info?.Log("SOLUTION REJECTED - would cause overheat.");
                         rejectedDueToOverheat.Add(currentAttackEvaluation);
                         continue;
                     }
 
                     // TODO: Check for acceptable damage from overheat - as per below
                     //bool flag6 = num4 >= existingTargetDamageForOverheat;
-                    //Mod.Log.Debug?.Write("but enough damage for overheat attack? " + flag6);
+                    //Mod.Log.Debug?.Log("but enough damage for overheat attack? " + flag6);
                     //bool flag7 = attackEvaluation2.lowestHitChance >= weaponToHitThreshold;
-                    //Mod.Log.Debug?.Write("but enough accuracy for overheat attack? " + flag7);
+                    //Mod.Log.Debug?.Log("but enough accuracy for overheat attack? " + flag7);
                     //if (willCauseOverheat && (!flag6 || !flag7)) {
-                    //    Mod.Log.Debug?.Write("SOLUTION REJECTED - not enough damage or accuracy on an attack that will overheat");
+                    //    Mod.Log.Debug?.Log("SOLUTION REJECTED - not enough damage or accuracy on an attack that will overheat");
                     //    continue;
                     //}
 
@@ -252,32 +252,32 @@ namespace CleverGirl.Helper {
 
                         if (targetActor == null)
                         {
-                            Mod.Log.Debug?.Write("SOLUTION REJECTED - target is a building, we can't melee buildings!");
+                            Mod.Log.Debug?.Log("SOLUTION REJECTED - target is a building, we can't melee buildings!");
                             continue;
                         }
 
                         //if (!attackerMech.Pathing.CanMeleeMoveTo(targetActor))
                         //{
-                        //    Mod.Log.Debug?.Write("SOLUTION REJECTED - attacker cannot make a melee move to target!");
+                        //    Mod.Log.Debug?.Log("SOLUTION REJECTED - attacker cannot make a melee move to target!");
                         //    continue;
                         //}
 
                         if (attackerMech.HasMovedThisRound)
                         {
-                            Mod.Log.Debug?.Write("SOLUTION REJECTED - attacker has already moved!");
+                            Mod.Log.Debug?.Log("SOLUTION REJECTED - attacker has already moved!");
                             continue;
                         }
 
                         if (bestMeleePosition == Vector3.zero)
                         {
-                            Mod.Log.Debug?.Write("SOLUTION REJECTED - cannot build path to target!");
+                            Mod.Log.Debug?.Log("SOLUTION REJECTED - cannot build path to target!");
                             continue;
                         }
 
                         // Note this seems weird, but it's an artifact of the behavior tree. If we've gotten a stationary node, don't move.
                         if (!isStationary)
                         {
-                            Mod.Log.Debug?.Write("SOLUTION REJECTED - attacker did not choose a stationary move node, should not attack");
+                            Mod.Log.Debug?.Log("SOLUTION REJECTED - attacker did not choose a stationary move node, should not attack");
                             continue;
                         }
 
@@ -288,38 +288,38 @@ namespace CleverGirl.Helper {
                     {
                         if (targetActor == null)
                         {
-                            Mod.Log.Debug?.Write("SOLUTION REJECTED - target is a building, we can't DFA buildings!");
+                            Mod.Log.Debug?.Log("SOLUTION REJECTED - target is a building, we can't DFA buildings!");
                             continue;
                         }
 
                         if (attackerMech.HasMovedThisRound)
                         {
-                            Mod.Log.Debug?.Write("SOLUTION REJECTED - attacker has already moved!");
+                            Mod.Log.Debug?.Log("SOLUTION REJECTED - attacker has already moved!");
                             continue;
                         }
 
                         if (bestDFAPosition == Vector3.zero)
                         {
-                            Mod.Log.Debug?.Write("SOLUTION REJECTED - cannot build path to target!");
+                            Mod.Log.Debug?.Log("SOLUTION REJECTED - cannot build path to target!");
                             continue;
                         }
 
                         if (targetMaxArmorFractionFromHittableLocations < existingTargetDamageForDFA)
                         {
-                            Mod.Log.Debug?.Write($"SOLUTION REJECTED - armor fraction: {targetMaxArmorFractionFromHittableLocations} < behVar(Float_ExistingTargetDamageForDFAAttack): {existingTargetDamageForDFA}!");
+                            Mod.Log.Debug?.Log($"SOLUTION REJECTED - armor fraction: {targetMaxArmorFractionFromHittableLocations} < behVar(Float_ExistingTargetDamageForDFAAttack): {existingTargetDamageForDFA}!");
                             continue;
                         }
 
                         if (attackerLegDamage > maxAllowedLegDamageForDFA)
                         {
-                            Mod.Log.Debug?.Write($"SOLUTION REJECTED - leg damage: {attackerLegDamage} < behVar(Float_OwnMaxLegDamageForDFAAttack): {maxAllowedLegDamageForDFA}!");
+                            Mod.Log.Debug?.Log($"SOLUTION REJECTED - leg damage: {attackerLegDamage} < behVar(Float_OwnMaxLegDamageForDFAAttack): {maxAllowedLegDamageForDFA}!");
                             continue;
                         }
 
                         // Note this seems weird, but it's an artifact of the behavior tree. If we've gotten a stationary node, don't move.
                         if (!isStationary)
                         {
-                            Mod.Log.Debug?.Write("SOLUTION REJECTED - attacker did not choose a stationary move node, should not attack");
+                            Mod.Log.Debug?.Log("SOLUTION REJECTED - attacker did not choose a stationary move node, should not attack");
                             continue;
                         }
 
@@ -331,7 +331,7 @@ namespace CleverGirl.Helper {
                     {
                         // TODO: Do we really need this spam?
                         var weaponsListString = GetWeaponsListString(currentAttackEvaluation);
-                        Mod.Log.Debug?.Write($"Chosen AttackEvaluation has weapons: {weaponsListString}");
+                        Mod.Log.Debug?.Log($"Chosen AttackEvaluation has weapons: {weaponsListString}");
                     
                         BehaviorTreeResults behaviorTreeResults = new BehaviorTreeResults(BehaviorNodeState.Success);
 
@@ -347,7 +347,7 @@ namespace CleverGirl.Helper {
                         AttackEvaluation attackEvaluation = currentAttackEvaluation.ToSimpleAttackEvaluation();
                         
                         AIUtil.AttackType attackType = attackEvaluation.AttackType;
-                        Mod.Log.Debug?.Write($"Created attackOrderInfo with attackType: {attackType} vs. target: {target.DistinctId()}.  " +
+                        Mod.Log.Debug?.Log($"Created attackOrderInfo with attackType: {attackType} vs. target: {target.DistinctId()}.  " +
                                              $"WeaponCount: {attackOrderInfo?.Weapons?.Count} IsMelee: {attackOrderInfo.IsMelee}  IsDeathFromAbove: {attackOrderInfo.IsDeathFromAbove}");
 
                         string attackOrderString = null;
@@ -377,7 +377,7 @@ namespace CleverGirl.Helper {
                                 CalledShotAttackOrderInfo offensivePushAttackOrderInfo = AttackEvaluator.MakeOffensivePushOrder(attackerAA, attackEvaluation, targetIndex.Value);
                                 if (offensivePushAttackOrderInfo != null)
                                 {
-                                    Mod.Log.Debug?.Write($"-- Converting to an offensive push order");
+                                    Mod.Log.Debug?.Log($"-- Converting to an offensive push order");
                                     attackOrderInfo = offensivePushAttackOrderInfo;
                                     attackOrderString = $" using offensive push against: {target.DisplayName}";
                                 }
@@ -386,7 +386,7 @@ namespace CleverGirl.Helper {
                                      // LOGIC: Check for a called shot - target must be shutdown or knocked down
                                     CalledShotAttackOrderInfo calledShotAttackOrderInfo = AttackEvaluator.MakeCalledShotOrder(attackerAA, attackEvaluation, targetIndex.Value, false);
                                     if (calledShotAttackOrderInfo != null) {
-                                        Mod.Log.Debug?.Write($"-- Converting to called shot order");
+                                        Mod.Log.Debug?.Log($"-- Converting to called shot order");
                                         attackOrderInfo  = calledShotAttackOrderInfo;
                                         attackOrderString = $" using called shot against: {target.DisplayName}";
                                     }
@@ -409,20 +409,20 @@ namespace CleverGirl.Helper {
                         behaviorTreeResults.orderInfo = attackOrderInfo;
                         behaviorTreeResults.debugOrderString = attackOrderString ?? $" using attack type: {attackEvaluation.AttackType} against: {target.DisplayName}";
 
-                        Mod.Log.Debug?.Write("Returning attack order " + behaviorTreeResults.debugOrderString);
+                        Mod.Log.Debug?.Log("Returning attack order " + behaviorTreeResults.debugOrderString);
                         order = new AttackOrder
                         {
                           Order = behaviorTreeResults,
                           AttackEvaluation = currentAttackEvaluation
                         };
-                        Mod.Log.Debug?.Write($" ==== DONE Evaluating attack solution #{n} vs target: {targetActor.DistinctId()}");
+                        Mod.Log.Debug?.Log($" ==== DONE Evaluating attack solution #{n} vs target: {targetActor.DistinctId()}");
                         {
                             makeAttackOrderForTarget = attackEvaluation.ExpectedDamage;
                             return true;
                         }
                     }
-                    Mod.Log.Debug?.Write("Rejecting attack with no expected damage");
-                    Mod.Log.Debug?.Write($" ==== DONE Evaluating attack solution #{n} vs target: {targetActor.DistinctId()}");
+                    Mod.Log.Debug?.Log("Rejecting attack with no expected damage");
+                    Mod.Log.Debug?.Log($" ==== DONE Evaluating attack solution #{n} vs target: {targetActor.DistinctId()}");
                 }
 
                 makeAttackOrderForTarget = 0f;
@@ -441,7 +441,7 @@ namespace CleverGirl.Helper {
                 }
             }
 
-            Mod.Log.Error?.Write($"Unable to find target index in enemy units!");
+            Mod.Log.Error?.Log($"Unable to find target index in enemy units!");
             return null;
         }
 
@@ -480,7 +480,7 @@ namespace CleverGirl.Helper {
 
             if (attacker == null || !AIHelper.IsDFAAcceptable(attacker, target))
             {
-                Mod.Log.Debug?.Write(" - Attacker cannot DFA, or DFA is not acceptable.");
+                Mod.Log.Debug?.Log(" - Attacker cannot DFA, or DFA is not acceptable.");
             }
             else
             {
@@ -510,20 +510,20 @@ namespace CleverGirl.Helper {
 
         private static List<List<CondensedWeaponAmmoMode>> MakeMeleeWeaponSets(Mech attacker, AbstractActor target, Vector3 attackPos, CandidateWeapons candidateWeapons)
         {
-            Mod.Log.Info?.Write($"== Creating melee weaponSets for attacker: {attacker.DistinctId()} versus target: {target.DistinctId()}");
+            Mod.Log.Info?.Log($"== Creating melee weaponSets for attacker: {attacker.DistinctId()} versus target: {target.DistinctId()}");
 
             List<List<CondensedWeaponAmmoMode>> meleeWeaponSets = new List<List<CondensedWeaponAmmoMode>>();
 
             // REVERSING THIS TO CHECK - Check for HasMoved, because the behavior tree will evaluate a stationary node and generate a melee attack order for it
             if (attacker == null)
             {
-                Mod.Log.Info?.Write($" - Attacker is null or has already moved, cannot melee attack");
+                Mod.Log.Info?.Log($" - Attacker is null or has already moved, cannot melee attack");
                 return meleeWeaponSets;
             }
 
             if (!attacker.CanEngageTarget(target, out string cannotEngageInMeleeMsg))
             {
-                Mod.Log.Info?.Write($" - Attacker cannot melee, or cannot engage due to: '{cannotEngageInMeleeMsg}'");
+                Mod.Log.Info?.Log($" - Attacker cannot melee, or cannot engage due to: '{cannotEngageInMeleeMsg}'");
                 return meleeWeaponSets;
             }
 
@@ -543,7 +543,7 @@ namespace CleverGirl.Helper {
             // TODO: Should consider if heat would be reduced by melee attack
             if (mechFavorsMelee || damageOutweighsRetaliation)
             {
-                Mod.Log.Debug?.Write($"There are {usableWeapons.Count} usable condensed weapons.");
+                Mod.Log.Debug?.Log($"There are {usableWeapons.Count} usable condensed weapons.");
 
                 List<List<CondensedWeaponAmmoMode>> weaponSets = AEHelper.MakeWeaponAmmoModeSets(usableWeapons);
 
@@ -562,7 +562,7 @@ namespace CleverGirl.Helper {
             }
             else
             {
-                Mod.Log.Debug?.Write($" potential melee retaliation too high, skipping melee.");
+                Mod.Log.Debug?.Log($" potential melee retaliation too high, skipping melee.");
             }
 
             return meleeWeaponSets;
@@ -576,7 +576,7 @@ namespace CleverGirl.Helper {
             {
                 if (attacker.StatCollection.GetValue<bool>(ModStats.CBTBE_HasPhysicalWeapon))
                 {
-                    Mod.Log.Debug?.Write(" Unit has CBTBE physical weapon, marking isMeleeMech.");
+                    Mod.Log.Debug?.Log(" Unit has CBTBE physical weapon, marking isMeleeMech.");
                     isMeleeMech = true;
                 }
                 else
@@ -650,7 +650,7 @@ namespace CleverGirl.Helper {
 
                 if (rawMeleeDam >= Mod.Config.Weights.PunchbotDamageMulti * rawRangedDam)
                 {
-                    Mod.Log.Debug?.Write($" Unit isMeleeMech due to rawMelee: {rawMeleeDam} >= rawRanged: {rawRangedDam} x {Mod.Config.Weights.PunchbotDamageMulti}");
+                    Mod.Log.Debug?.Log($" Unit isMeleeMech due to rawMelee: {rawMeleeDam} >= rawRanged: {rawRangedDam} x {Mod.Config.Weights.PunchbotDamageMulti}");
                     isMeleeMech = true;
                 }
             }

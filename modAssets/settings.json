@@ -1,0 +1,14 @@
+{
+  "Profile": false,
+  "UseCBTBEMelee": true,
+  "Weights": {
+    "FriendlyDamageMulti": 2,
+    "PunchbotDamageMulti": 2,
+    "OneShotMinimumToHit": 0.4
+  },
+  "SimplifiedAmmoModeSelectionThreshold": 40,
+  "AttemptReducingOverheatSolutions": true,
+  "NoMeleeWeaponCategory": "NeverMelee",
+  "PrioritizeArtilleryDamageRatio": 0.3,
+  "RestrictFiringModeToFlyingTargets": []
+}

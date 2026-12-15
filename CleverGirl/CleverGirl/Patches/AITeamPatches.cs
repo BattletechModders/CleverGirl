@@ -17,9 +17,9 @@ namespace CleverGirl.Patches
         [HarmonyPostfix]
         static void Postfix(AITeam __instance) {
 
-            Mod.Log.Trace?.Write("AIU:CDT:Post");
+            Mod.Log.Trace?.Log("AIU:CDT:Post");
             foreach (KeyValuePair<Lance, AbstractActor> kvp in __instance.DesignatedTargetForLance) {
-                Mod.Log.Info?.Write($"Lance: {kvp.Key.DisplayName} has designedTarget: {kvp.Value.DistinctId()}");
+                Mod.Log.Info?.Log($"Lance: {kvp.Key.DisplayName} has designedTarget: {kvp.Value.DistinctId()}");
             }
         }
     }
@@ -30,7 +30,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit, OrderInfo order)
         {
-            Mod.Log.Info?.Write($" === makeActiveAbilityInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeActiveAbilityInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
 
         }
     }
@@ -42,7 +42,7 @@ namespace CleverGirl.Patches
         static void Prefix(ref bool __runOriginal, OrderInfo order)
         {
             ActiveProbeOrderInfo activeProbeOrderInfo = order as ActiveProbeOrderInfo;
-            Mod.Log.Info?.Write($" === makeActiveProbeInvocation => unit {activeProbeOrderInfo.MovingUnit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeActiveProbeInvocation => unit {activeProbeOrderInfo.MovingUnit.DistinctId()} invoking order of type: {order.OrderType}");
         }
     }
 
@@ -52,7 +52,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit, OrderInfo order)
         {
-            Mod.Log.Info?.Write($" === makeAttackInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeAttackInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
         }
     }
 
@@ -62,7 +62,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit, OrderInfo order)
         {
-            Mod.Log.Info?.Write($" === makeCalledShotAttackInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeCalledShotAttackInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
         }
     }
 
@@ -72,7 +72,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit)
         {
-            Mod.Log.Info?.Write($" === makeClaimInspirationInvocation => unit {unit.DistinctId()} invoking order");
+            Mod.Log.Info?.Log($" === makeClaimInspirationInvocation => unit {unit.DistinctId()} invoking order");
         }
     }
 
@@ -82,7 +82,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit, OrderInfo order)
         {
-            Mod.Log.Info?.Write($" === makeInvocationFromOrders => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeInvocationFromOrders => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
         }
     }
 
@@ -92,7 +92,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit, OrderInfo order)
         {
-            Mod.Log.Info?.Write($" === makeJumpMoveInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeJumpMoveInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
         }
     }
 
@@ -102,7 +102,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit, OrderInfo order)
         {
-            Mod.Log.Info?.Write($" === makeMultiAttackInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeMultiAttackInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
         }
     }
 
@@ -112,7 +112,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit, OrderInfo order)
         {
-            Mod.Log.Info?.Write($" === makeNormalMoveInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeNormalMoveInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
         }
     }
 
@@ -122,7 +122,7 @@ namespace CleverGirl.Patches
         [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, AbstractActor unit, OrderInfo order)
         {
-            Mod.Log.Info?.Write($" === makeSprintMoveInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
+            Mod.Log.Info?.Log($" === makeSprintMoveInvocation => unit {unit.DistinctId()} invoking order of type: {order.OrderType}");
         }
     }
 }

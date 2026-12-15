@@ -25,8 +25,8 @@
     <AssemblyTitle>CleverGirl</AssemblyTitle>
     <Product>CleverGirl</Product>
     <Copyright>Copyright © 2024</Copyright>
-    <AssemblyVersion>2.4.3</AssemblyVersion>
-    <FileVersion>2.4.3</FileVersion>
+    <AssemblyVersion>2.5.0</AssemblyVersion>
+    <FileVersion>2.5.0</FileVersion>
     <LangVersion>11</LangVersion>
   </PropertyGroup>
   
@@ -42,12 +42,12 @@
     <PublicizerRuntimeStrategies>Unsafe</PublicizerRuntimeStrategies>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Krafs.Publicizer" Version="2.2.1" />
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" />
     <Publicize Include="Assembly-CSharp;UnityEngine.UI" />
   </ItemGroup>
   
   <ItemGroup>
-    <PackageReference Include="HarmonyX" Version="2.10.1">
+    <PackageReference Include="HarmonyX" Version="2.16.1">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -74,6 +74,10 @@
       <HintPath>$(DeployedModPath)\..\IRBTModUtils\IRBTModUtils.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="ModTek">
+      <HintPath>$(DeployedModPath)\..\..\ModTek\lib\ModTek.dll</HintPath>
+      <Private>False</Private>
+    </Reference>    
     <Reference Include="Newtonsoft.Json">
       <Private>False</Private>
     </Reference>

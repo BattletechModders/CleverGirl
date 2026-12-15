@@ -16,8 +16,8 @@ namespace CleverGirl.Patches.BehaviorNodes
             BehaviorTree NodeBehaviorTree = __instance.tree;
             AbstractActor NodeContextUnit = __instance.unit;
 
-            Mod.Log.Info?.Write($"MoveTowardsHighestPriorityMoveCandidateNode generated an AttackOrder for unit: {NodeContextUnit.DistinctId()}, without evaluating CBTBE options!");
-            Mod.Log.Info?.Write($"  Disabling the attack but leaving the move oder intact.");
+            Mod.Log.Info?.Log($"MoveTowardsHighestPriorityMoveCandidateNode generated an AttackOrder for unit: {NodeContextUnit.DistinctId()}, without evaluating CBTBE options!");
+            Mod.Log.Info?.Log($"  Disabling the attack but leaving the move oder intact.");
 
             // Recalculate the best movement type
             WorkspaceEvaluationEntry workspaceEvaluationEntry = NodeBehaviorTree.influenceMapEvaluator.WorkspaceEvaluationEntries[0];
@@ -37,7 +37,7 @@ namespace CleverGirl.Patches.BehaviorNodes
             orderInfo.IsJumping = bestMoveType == MoveType.Jumping;
             orderInfo.IsSprinting = bestMoveType == MoveType.Sprinting;
 
-            Mod.Log.Info?.Write($"  Returning MovementOrderInfo with isReverse: {orderInfo.IsReverse}  isJumping: {orderInfo.IsJumping}  isSprinting: {orderInfo.IsSprinting}.");
+            Mod.Log.Info?.Log($"  Returning MovementOrderInfo with isReverse: {orderInfo.IsReverse}  isJumping: {orderInfo.IsJumping}  isSprinting: {orderInfo.IsSprinting}.");
             __result.orderInfo = orderInfo;
         }
     }

@@ -20,7 +20,7 @@ namespace CleverGirl.Helper
             {
                 // Ask RolePlayer for the variable
                 //getBehaviourVariable(AbstractActor actor, BehaviorVariableName name)
-                Mod.Log.Trace?.Write($"Pulling BehaviorVariableValue {name} from RolePlayer for unit: {bTree.unit.DistinctId()}.");
+                Mod.Log.Trace?.Log($"Pulling BehaviorVariableValue {name} from RolePlayer for unit: {bTree.unit.DistinctId()}.");
                 bhVarVal = (BehaviorVariableValue)ModState.RolePlayerGetBehaviorVar.Invoke(ModState.RolePlayerBehaviorVarManager, new object[] { bTree.unit, name });
             }
 
@@ -28,11 +28,11 @@ namespace CleverGirl.Helper
             {
                 // RolePlayer does not return the vanilla value if there's no configuration for the actor. We need to check that we're null here to trap that edge case.
                 // Also, if RolePlayer isn't configured we need to read the value. 
-                Mod.Log.Trace?.Write($"Pulling BehaviorVariableValue {name} from Vanilla for unit: {bTree.unit.DistinctId()}.");
+                Mod.Log.Trace?.Log($"Pulling BehaviorVariableValue {name} from Vanilla for unit: {bTree.unit.DistinctId()}.");
                 bhVarVal = GetBehaviorVariableValueDirectly(bTree, name);
             }
 
-            Mod.Log.Trace?.Write($" Value of {name} with type {bhVarVal.type} is {bhVarVal.GetValueString()}");
+            Mod.Log.Trace?.Log($" Value of {name} with type {bhVarVal.type} is {bhVarVal.GetValueString()}");
             return bhVarVal;
 
         }

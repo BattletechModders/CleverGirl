@@ -27,20 +27,20 @@ namespace CleverGirl {
         public string NoMeleeWeaponCategory = "NeverMelee";
         public float PrioritizeArtilleryDamageRatio = 0.3f;
         public void LogConfig() {
-            Mod.Log.Info?.Write("=== MOD CONFIG BEGIN ===");
-            Mod.Log.Info?.Write($" LOGGING -- Debug:{this.Debug} Trace:{this.Trace}");
-            Mod.Log.Info?.Write($" CBTBEMelee: {this.UseCBTBEMelee}");
-            Mod.Log.Info?.Write($" SimplifiedAmmoModeSelectionThreshold: {this.SimplifiedAmmoModeSelectionThreshold}");
-            Mod.Log.Info?.Write($" AttemptReducingOverheatSolutions: {this.AttemptReducingOverheatSolutions}");
-            Mod.Log.Info?.Write($" RestrictToFlyingTargetsFiringModes: {string.Join(", ", RestrictFiringModeToFlyingTargets)}");
-            Mod.Log.Info?.Write($" NoMeleeWeaponCategory: {NoMeleeWeaponCategory}");
-            Mod.Log.Info?.Write($" PrioritizeArtilleryDamageRatio: {PrioritizeArtilleryDamageRatio}");
-            Mod.Log.Info?.Write("");
-            Mod.Log.Info?.Write("--- Decision Weights ---");
-            Mod.Log.Info?.Write($" FriendlyDamageMulti: {this.Weights.FriendlyDamageMulti}");
-            Mod.Log.Info?.Write($" PunchbotDamageMulti: {this.Weights.PunchbotDamageMulti}");
-            Mod.Log.Info?.Write($" OneShotMinimumToHit: {this.Weights.OneShotMinimumToHit}");
-            Mod.Log.Info?.Write("=== MOD CONFIG END ===");
+            Mod.Log.Info?.Log("=== MOD CONFIG BEGIN ===");
+            Mod.Log.Info?.Log($" LOGGING -- Debug:{this.Debug} Trace:{this.Trace}");
+            Mod.Log.Info?.Log($" CBTBEMelee: {this.UseCBTBEMelee}");
+            Mod.Log.Info?.Log($" SimplifiedAmmoModeSelectionThreshold: {this.SimplifiedAmmoModeSelectionThreshold}");
+            Mod.Log.Info?.Log($" AttemptReducingOverheatSolutions: {this.AttemptReducingOverheatSolutions}");
+            Mod.Log.Info?.Log($" RestrictToFlyingTargetsFiringModes: {string.Join(", ", RestrictFiringModeToFlyingTargets)}");
+            Mod.Log.Info?.Log($" NoMeleeWeaponCategory: {NoMeleeWeaponCategory}");
+            Mod.Log.Info?.Log($" PrioritizeArtilleryDamageRatio: {PrioritizeArtilleryDamageRatio}");
+            Mod.Log.Info?.Log("");
+            Mod.Log.Info?.Log("--- Decision Weights ---");
+            Mod.Log.Info?.Log($" FriendlyDamageMulti: {this.Weights.FriendlyDamageMulti}");
+            Mod.Log.Info?.Log($" PunchbotDamageMulti: {this.Weights.PunchbotDamageMulti}");
+            Mod.Log.Info?.Log($" OneShotMinimumToHit: {this.Weights.OneShotMinimumToHit}");
+            Mod.Log.Info?.Log("=== MOD CONFIG END ===");
         }
 
         public override string ToString() {

@@ -15,7 +15,7 @@ namespace CleverGirl.Helper
         //  and cache it for quick look-up
         public static void InitializeAttackOrderDecisionData(AbstractActor unit)
         {
-            Mod.Log.Trace?.Write("AE:MAO:pre - entered.");
+            Mod.Log.Trace?.Log("AE:MAO:pre - entered.");
             ModState.BehaviorVarValuesCache.Clear();
 
             // Reset the analytics cache
@@ -26,7 +26,7 @@ namespace CleverGirl.Helper
             ModState.CurrentActorEnemies.Clear();
 
             // Prime the caches with information about all targets
-            Mod.Log.Debug?.Write($"Evaluating all actors for hostility to {unit.DistinctId()}");
+            Mod.Log.Debug?.Log($"Evaluating all actors for hostility to {unit.DistinctId()}");
             foreach (ICombatant combatant in unit.Combat.GetAllImporantCombatants())
             {
                 if (combatant.GUID == unit.GUID)
@@ -38,17 +38,17 @@ namespace CleverGirl.Helper
                 if (unit.Combat.HostilityMatrix.IsFriendly(unit.team, combatant.team))
                 {
                     ModState.CurrentActorAllies[combatant.GUID] = combatant;
-                    Mod.Log.Debug?.Write($"  -- actor: {combatant.DistinctId()} is an ally.");
+                    Mod.Log.Debug?.Log($"  -- actor: {combatant.DistinctId()} is an ally.");
                 }
                 else if (unit.Combat.HostilityMatrix.IsEnemy(unit.team, combatant.team))
                 {
                     ModState.CurrentActorEnemies[combatant.GUID] = combatant;
-                    Mod.Log.Debug?.Write($"  -- actor: {combatant.DistinctId()} is an enemy.");
+                    Mod.Log.Debug?.Log($"  -- actor: {combatant.DistinctId()} is an enemy.");
                 }
                 else
                 {
                     ModState.CurrentActorNeutrals[combatant.GUID] = combatant;
-                    Mod.Log.Debug?.Write($"  -- actor: {combatant.DistinctId()} is neutral.");
+                    Mod.Log.Debug?.Log($"  -- actor: {combatant.DistinctId()} is neutral.");
                 }
 
                 // Add the combatant to the analytics
@@ -93,7 +93,7 @@ namespace CleverGirl.Helper
             {
                 AIUtil.AttackType attackType = (AIUtil.AttackType)i;
                 List<List<CondensedWeaponAmmoMode>> weaponSetsByAttackType = weaponSetListByAttack[i];
-                Mod.Log.Debug?.Write($"Evaluating {weaponSetsByAttackType.Count} {ConvertTypeToLabel(attackType)}");
+                Mod.Log.Debug?.Log($"Evaluating {weaponSetsByAttackType.Count} {ConvertTypeToLabel(attackType)}");
 
                 if (weaponSetsByAttackType != null)
                 {
@@ -104,12 +104,12 @@ namespace CleverGirl.Helper
                         AmmoModeAttackEvaluation attackEvaluation = EvaluateAttack(unit, target, attackPosition, targetPosition, targetIsEvasive, weaponList, attackType);
                         if (!ContainsSimilarAttack(allResults, attackEvaluation))
                         {
-                            Mod.Log.Trace?.Write($"Adding new attackEvaluation: {attackEvaluation}");
+                            Mod.Log.Trace?.Log($"Adding new attackEvaluation: {attackEvaluation}");
                             allResults.Add(attackEvaluation);
                         }
                         else
                         {
-                            Mod.Log.Trace?.Write($"Skipping duplicate attackEvaluation: {attackEvaluation}");
+                            Mod.Log.Trace?.Log($"Skipping duplicate attackEvaluation: {attackEvaluation}");
                         }
                     }
                 }
@@ -125,7 +125,7 @@ namespace CleverGirl.Helper
 
         public static AmmoModeAttackEvaluation EvaluateAttack(AbstractActor unit, ICombatant target, Vector3 attackPosition, Vector3 targetPosition, bool targetIsEvasive, List<CondensedWeaponAmmoMode> weaponList, AIUtil.AttackType attackType)
         {
-            Mod.Log.Trace?.Write($"Evaluating {weaponList.Count} weapons for a {ConvertTypeToLabel(attackType)}");
+            Mod.Log.Trace?.Log($"Evaluating {weaponList.Count} weapons for a {ConvertTypeToLabel(attackType)}");
             AmmoModeAttackEvaluation attackEvaluation = new AmmoModeAttackEvaluation
             {
                 AttackType = attackType,
@@ -142,7 +142,7 @@ namespace CleverGirl.Helper
             attackEvaluation.lowestHitChance = AIHelper.LowestHitChance(weaponList, target, attackPosition, targetPosition, targetIsEvasive);
 
             // Expand the list to all weaponDefs with ammoMode, not our condensed ones
-            Mod.Log.Trace?.Write($"Expanding weapon list for AttackEvaluation");
+            Mod.Log.Trace?.Log($"Expanding weapon list for AttackEvaluation");
             Dictionary<Weapon, AmmoModePair> expandedWeaponAmmoModes = new Dictionary<Weapon, AmmoModePair>();
             foreach (CondensedWeaponAmmoMode cWeapon in weaponList!)
             {
@@ -162,7 +162,7 @@ namespace CleverGirl.Helper
 
                     if (expandedWeaponAmmoModes.TryGetValue(weapon, out AmmoModePair currentValue))
                     {
-                        Mod.Log.Error?.Write($"Duplicate add for '{weapon.defId} @ {weapon.GetHashCode()}'. Existing ammoModePair {currentValue}, duplicate ammoModePair {cWeapon.ammoModePair}");
+                        Mod.Log.Error?.Log($"Duplicate add for '{weapon.defId} @ {weapon.GetHashCode()}'. Existing ammoModePair {currentValue}, duplicate ammoModePair {cWeapon.ammoModePair}");
                         continue;
                     }
 
@@ -170,7 +170,7 @@ namespace CleverGirl.Helper
                 }
             }
 
-            Mod.Log.Trace?.Write($"List size {weaponList.Count} was expanded to: {expandedWeaponAmmoModes.Count}");
+            Mod.Log.Trace?.Log($"List size {weaponList.Count} was expanded to: {expandedWeaponAmmoModes.Count}");
             attackEvaluation.WeaponAmmoModes = expandedWeaponAmmoModes;
             return attackEvaluation;
         }
@@ -198,14 +198,14 @@ namespace CleverGirl.Helper
         {
             if (attackerMeleeDam <= 0f)
             {
-                Mod.Log.Debug?.Write("Attacker has no expected damage, melee is too risky.");
+                Mod.Log.Debug?.Log("Attacker has no expected damage, melee is too risky.");
                 return false;
             }
 
             Mech targetMech = target as Mech;
             if (targetMech == null)
             {
-                Mod.Log.Debug?.Write("Target has no expected damage, melee is safe.");
+                Mod.Log.Debug?.Log("Target has no expected damage, melee is safe.");
                 return true;
             }
 
@@ -213,7 +213,7 @@ namespace CleverGirl.Helper
             float targetMeleeDam = AIUtil.ExpectedDamageForMeleeAttackUsingUnitsBVs(targetMech, attacker, targetMech.CurrentPosition, targetMech.CurrentPosition, false, attacker);
             float meleeDamageRatio = attackerMeleeDam / targetMeleeDam;
             float meleeDamageRatioCap = BehaviorHelper.GetBehaviorVariableValue(attacker.BehaviorTree, BehaviorVariableName.Float_MeleeDamageRatioCap).FloatVal;
-            Mod.Log.Debug?.Write($" meleeDamageRatio: {meleeDamageRatio} = target: {targetMeleeDam} / attacker: {attackerMeleeDam} vs. cap: {meleeDamageRatioCap}");
+            Mod.Log.Debug?.Log($" meleeDamageRatio: {meleeDamageRatio} = target: {targetMeleeDam} / attacker: {attackerMeleeDam} vs. cap: {meleeDamageRatioCap}");
 
             return meleeDamageRatio > meleeDamageRatioCap;
         }
@@ -227,12 +227,12 @@ namespace CleverGirl.Helper
             bool useSimplifiedSelection = ammoModeCounter > Mod.Config.SimplifiedAmmoModeSelectionThreshold;
             if (useSimplifiedSelection)
             {
-                Mod.Log.Debug?.Write($"Found {ammoModeCounter} ammo modes, which is over threshold {Mod.Config.SimplifiedAmmoModeSelectionThreshold}.");
-                Mod.Log.Debug?.Write($" => Enabling simplified selection of ammo/mode.");
+                Mod.Log.Debug?.Log($"Found {ammoModeCounter} ammo modes, which is over threshold {Mod.Config.SimplifiedAmmoModeSelectionThreshold}.");
+                Mod.Log.Debug?.Log($" => Enabling simplified selection of ammo/mode.");
             }
             else
             {
-                Mod.Log.Debug?.Write($"Found {ammoModeCounter} ammo modes, which is below threshold {Mod.Config.SimplifiedAmmoModeSelectionThreshold}.");
+                Mod.Log.Debug?.Log($"Found {ammoModeCounter} ammo modes, which is below threshold {Mod.Config.SimplifiedAmmoModeSelectionThreshold}.");
             }
 
             // First, filter weapons with ammoModes that won't fire
@@ -249,18 +249,18 @@ namespace CleverGirl.Helper
                     if (wep.AvaibleModes().First(weaponMode => weaponMode.isBaseMode, out WeaponMode baseMode))
                     {
                         simplifiedModeIds.Add(baseMode.Id);
-                        Mod.Log.Debug?.Write($"Simplified ammo/mode operation => Found base mode '{baseMode.Id}'.");
+                        Mod.Log.Debug?.Log($"Simplified ammo/mode operation => Found base mode '{baseMode.Id}'.");
                     }
 
                     if (wep.AvaibleModes().MaxBy(weaponMode => weaponMode.ShotsWhenFired, out WeaponMode maxMode) && maxMode.Id != baseMode.Id)
                     {
                         simplifiedModeIds.Add(maxMode.Id);
-                        Mod.Log.Debug?.Write($"Simplified ammo/mode operation => Found maximum shots mode '{maxMode.Id}'.");
+                        Mod.Log.Debug?.Log($"Simplified ammo/mode operation => Found maximum shots mode '{maxMode.Id}'.");
                     }
 
                     if (!simplifiedModeIds.Any())
                     {
-                        Mod.Log.Error?.Write($"Simplified ammo/mode operation => Skipping {wep.defId}, unable to find base mode.");
+                        Mod.Log.Error?.Log($"Simplified ammo/mode operation => Skipping {wep.defId}, unable to find base mode.");
                         continue;
                     }
                 }
@@ -286,7 +286,7 @@ namespace CleverGirl.Helper
                     wep.ApplyAmmoMode(ammoMode);
                     if (distance < wep.MinRange)
                     {
-                        Mod.Log.Debug?.Write($" Skipping ammoMode {ammoMode} for {wep.UIName} in ranged set as distance: {distance} < minRange: {wep.MinRange}");
+                        Mod.Log.Debug?.Log($" Skipping ammoMode {ammoMode} for {wep.UIName} in ranged set as distance: {distance} < minRange: {wep.MinRange}");
                         continue;
                     }
 
@@ -297,7 +297,7 @@ namespace CleverGirl.Helper
                         float toHitFromPosition = cWeap.First.GetToHitFromPosition(target, 1, attackPosition, target.CurrentPosition, true, true);
                         if (toHitFromPosition < Mod.Config.Weights.OneShotMinimumToHit)
                         {
-                            Mod.Log.Debug?.Write($" Skipping ammo mode {ammoMode} for {wep.UIName} in ranged set as toHitFromPosition: {toHitFromPosition} is below OneShotMinimumToHit: {Mod.Config.Weights.OneShotMinimumToHit}");
+                            Mod.Log.Debug?.Log($" Skipping ammo mode {ammoMode} for {wep.UIName} in ranged set as toHitFromPosition: {toHitFromPosition} is below OneShotMinimumToHit: {Mod.Config.Weights.OneShotMinimumToHit}");
                             continue;
                         }
                     }
@@ -317,7 +317,7 @@ namespace CleverGirl.Helper
                 }
                 else
                 {
-                    Mod.Log.Debug?.Write($" Skipping weapon {wep.UIName} in ranged set due to no valid ammoModes");
+                    Mod.Log.Debug?.Log($" Skipping weapon {wep.UIName} in ranged set due to no valid ammoModes");
                 }
             }
 

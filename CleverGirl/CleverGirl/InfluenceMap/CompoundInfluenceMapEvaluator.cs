@@ -22,19 +22,19 @@ namespace CleverGirl.InfluenceMap
 			// Set the unit field, which is used by most methods
 			this.unit = hbsIME.unit;
 
-			Mod.Log.Info?.Write($"Initializing the evaluation");
+			Mod.Log.Info?.Log($"Initializing the evaluation");
 			yield return ControlFlow.Call(Eval_Initialize());
 
-			Mod.Log.Info?.Write($"Evaluating position factors");
+			Mod.Log.Info?.Log($"Evaluating position factors");
 			yield return ControlFlow.Call(Eval_PositionalFactors());
 
-			Mod.Log.Info?.Write($"Evaluating hostile factors");
+			Mod.Log.Info?.Log($"Evaluating hostile factors");
 			yield return ControlFlow.Call(Eval_HostileFactors());
 
-			Mod.Log.Info?.Write($"Evaluating ally factors");
+			Mod.Log.Info?.Log($"Evaluating ally factors");
 			yield return ControlFlow.Call(Eval_AllyFactors());
 
-			Mod.Log.Info?.Write($"Applying sprint scaling");
+			Mod.Log.Info?.Log($"Applying sprint scaling");
 			yield return ControlFlow.Call(Apply_SprintScaling());
 
 			hbsIME.expectedDamageFactor.LogEvaluation();
@@ -50,10 +50,10 @@ namespace CleverGirl.InfluenceMap
 			try
             {
 
-				Mod.Log.Info?.Write($"Resetting the workspace");
+				Mod.Log.Info?.Log($"Resetting the workspace");
 				hbsIME.ResetWorkspace();
 
-				Mod.Log.Info?.Write($"Evaluating {unit?.BehaviorTree?.movementCandidateLocations.Count} locations");
+				Mod.Log.Info?.Log($"Evaluating {unit?.BehaviorTree?.movementCandidateLocations.Count} locations");
 				for (int i = 0; i < unit.BehaviorTree.movementCandidateLocations.Count; i++)
 				{
 					if (!hbsIME.IsMovementCandidateLocationReachable(unit, unit.BehaviorTree.movementCandidateLocations[i]))
@@ -125,7 +125,7 @@ namespace CleverGirl.InfluenceMap
 			}
 			catch (Exception e)
             {
-				Mod.Log.Warn?.Write(e, "Failed to Eval_Initialize!");
+				Mod.Log.Warning?.Log("Failed to Eval_Initialize!", e);
             }
 
 			yield return null;
@@ -144,7 +144,7 @@ namespace CleverGirl.InfluenceMap
 			}
 
 			InfluenceMapPositionFactor[] positionalFactors = hbsIME.positionalFactors;
-			Mod.Log.Info?.Write($"Evaluating {positionalFactors.Length} position factors");
+			Mod.Log.Info?.Log($"Evaluating {positionalFactors.Length} position factors");
 
 			int posFactorIndex = 0;
 			while (posFactorIndex < positionalFactors.Length)
@@ -156,7 +156,7 @@ namespace CleverGirl.InfluenceMap
                 CustomInfluenceMapPositionFactor customFactor = factor as CustomInfluenceMapPositionFactor;
 				if (customFactor != null)
 				{
-					Mod.Log.Info?.Write($"Fetching weights for custom factor: {customFactor.Name}");
+					Mod.Log.Info?.Log($"Fetching weights for custom factor: {customFactor.Name}");
 					regularWeight = customFactor.GetRegularMoveWeight(unit);
 					sprintWeight = customFactor.GetSprintMoveWeight(unit);
 				}
@@ -252,7 +252,7 @@ namespace CleverGirl.InfluenceMap
 			AIUtil.LogAI($"evaluating vs {hostiles.Count} hostiles");
 
 			InfluenceMapHostileFactor[] hostileFactors = hbsIME.hostileFactors;
-			Mod.Log.Info?.Write($"Evaluating {hostileFactors.Length} hostile factors");
+			Mod.Log.Info?.Log($"Evaluating {hostileFactors.Length} hostile factors");
 
 			int hostileFactorIndex = 0;
 			while (hostileFactorIndex < hostileFactors.Length)
@@ -270,7 +270,7 @@ namespace CleverGirl.InfluenceMap
                 CustomInfluenceMapHostileFactor customFactor = factor as CustomInfluenceMapHostileFactor;
 				if (customFactor != null)
 				{
-					Mod.Log.Info?.Write($"Fetching weights for custom factor: {customFactor.Name}");
+					Mod.Log.Info?.Log($"Fetching weights for custom factor: {customFactor.Name}");
 					regularMoveWeight = customFactor.GetRegularMoveWeight(unit);
 					sprintMoveWeight = customFactor.GetSprintMoveWeight(unit);
 				}
@@ -347,7 +347,7 @@ namespace CleverGirl.InfluenceMap
 			AIUtil.LogAI($"evaluating vs {allies.Count} allies");
 
 			InfluenceMapAllyFactor[] allyFactors = hbsIME.allyFactors;
-			Mod.Log.Info?.Write($"Evaluating {allyFactors.Length} ally factors");
+			Mod.Log.Info?.Log($"Evaluating {allyFactors.Length} ally factors");
 
 			int allyFactorIndex = 0;
 			while (allyFactorIndex < allyFactors.Length)
@@ -360,7 +360,7 @@ namespace CleverGirl.InfluenceMap
                 CustomInfluenceMapAllyFactor customFactor = factor as CustomInfluenceMapAllyFactor;
 				if (customFactor != null)
 				{
-					Mod.Log.Info?.Write($"Fetching weights for custom factor: {customFactor.Name}");
+					Mod.Log.Info?.Log($"Fetching weights for custom factor: {customFactor.Name}");
 					regularMoveWeight = customFactor.GetRegularMoveWeight(unit);
 					sprintMoveWeight = customFactor.GetSprintMoveWeight(unit);
 				}

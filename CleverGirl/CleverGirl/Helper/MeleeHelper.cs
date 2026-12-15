@@ -33,26 +33,26 @@ public static class MeleeHelper
 
         try
         {
-            Mod.MeleeLog.Info?.Write($"=== Optimizing melee attack for attacker: {attacker.DistinctId()} vs. " +
+            Mod.MeleeLog.Info?.Log($"=== Optimizing melee attack for attacker: {attacker.DistinctId()} vs. " +
                                   $"target: {target.DistinctId()} at attackPos: {attackPos} with {canFireInMeleeWeapons.Count} melee ranged weapons.");
 
-            Mod.MeleeLog.Info?.Write($"Generating melee state - see melee log.");
+            Mod.MeleeLog.Info?.Log($"Generating melee state - see melee log.");
             MeleeState meleeStates = CBTBehaviorsEnhanced.Helper.MeleeHelper.GetMeleeStates(attacker, attackPos, target);
 
             // Iterate each state, add physical and weapon damage and evaluate virtual benefit from the sum
-            Mod.MeleeLog.Info?.Write($"Iterating non-DFA melee states.");
+            Mod.MeleeLog.Info?.Log($"Iterating non-DFA melee states.");
             float highestStateDamage = 0f;
             List<MeleeAttack> allStates = new List<MeleeAttack> { meleeStates.Charge, meleeStates.Kick, meleeStates.PhysicalWeapon, meleeStates.Punch };
             foreach (MeleeAttack meleeState in allStates)
             {
-                Mod.MeleeLog.Info?.Write($"Evaluating damage for state: {meleeState.Label}");
+                Mod.MeleeLog.Info?.Log($"Evaluating damage for state: {meleeState.Label}");
                 if (!meleeState.IsValid)
                 {
-                    Mod.MeleeLog.Info?.Write($" -- melee state is invalid, skipping.");
+                    Mod.MeleeLog.Info?.Log($" -- melee state is invalid, skipping.");
                     continue;
                 }
 
-                Mod.MeleeLog.Info?.Write($"  -- Checking ranged weapons");
+                Mod.MeleeLog.Info?.Log($"  -- Checking ranged weapons");
                 float rangedDamage = 0;
                 float rangedStab = 0;
                 float rangedHeat = 0;
@@ -84,7 +84,7 @@ public static class MeleeHelper
                         rangedStab += weaponMaxRangedStab * cWeapon.WeaponCount;
                         rangedHeat += weaponMaxRangedHeat * cWeapon.WeaponCount;
                         
-                        Mod.MeleeLog.Info?.Write($"  weapon: {weapon.UIName} adds damage: {weaponMaxRangedDamage}  instab: {weaponMaxRangedStab}  heat: {weaponMaxRangedHeat}");
+                        Mod.MeleeLog.Info?.Log($"  weapon: {weapon.UIName} adds damage: {weaponMaxRangedDamage}  instab: {weaponMaxRangedStab}  heat: {weaponMaxRangedHeat}");
                     }
                 }
 
@@ -101,7 +101,7 @@ public static class MeleeHelper
 
                 if (stateTotalDamage > highestStateDamage)
                 {
-                    Mod.MeleeLog.Debug?.Write($"  State {meleeState.Label} exceeds previous state damages, adding it as highest damage state");
+                    Mod.MeleeLog.Debug?.Log($"  State {meleeState.Label} exceeds previous state damages, adding it as highest damage state");
                     highestStateDamage = stateTotalDamage;
 
                     totalStateDamage = stateTotalDamage;
@@ -114,19 +114,19 @@ public static class MeleeHelper
                 }
             }
 
-            Mod.MeleeLog.Info?.Write($"Iteration complete.");
+            Mod.MeleeLog.Info?.Log($"Iteration complete.");
 
-            Mod.MeleeLog.Info?.Write($"=== Best state for attacker: {attacker.DistinctId()} vs. " +
+            Mod.MeleeLog.Info?.Log($"=== Best state for attacker: {attacker.DistinctId()} vs. " +
                                   $"target: {target.DistinctId()} at attackPos: {attackPos} is state: {selectedState?.Label} with " +
                                   $"virtualMeleeDamage: {virtualMeleeDamage} and totalStateDamage: {totalStateDamage}");
-            Mod.MeleeLog.Info?.Write("");
+            Mod.MeleeLog.Info?.Log("");
         }
         catch (Exception e)
         {
-            Mod.MeleeLog.Warn?.Write(e, $"Failed to optimize melee attack! ");
-            Mod.MeleeLog.Warn?.Write($"  Attacker: {(attacker == null ? "IS NULL" : attacker.DistinctId())}");
-            Mod.MeleeLog.Warn?.Write($"  Target: {(target == null ? "IS NULL" : target.DistinctId())}");
-            Mod.MeleeLog.Warn?.Write("");
+            Mod.MeleeLog.Warning?.Log("Failed to optimize melee attack!", e);
+            Mod.MeleeLog.Warning?.Log($"  Attacker: {(attacker == null ? "IS NULL" : attacker.DistinctId())}");
+            Mod.MeleeLog.Warning?.Log($"  Target: {(target == null ? "IS NULL" : target.DistinctId())}");
+            Mod.MeleeLog.Warning?.Log("");
         }
 
         return;

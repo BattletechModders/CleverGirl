@@ -243,3 +243,6 @@ ModelManifest.xml
 
 # Ignore the VS Directory.build.props file
 Directory.Build.props 
+
+# Ignore IDEA file
+.idea/

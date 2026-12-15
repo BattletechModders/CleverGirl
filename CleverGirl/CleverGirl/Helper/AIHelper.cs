@@ -29,11 +29,11 @@ namespace CleverGirl.Helper {
             {
                 if (lowestHitChanceCache.TryGetValue(cWeapon, out float toHitFromPosition))
                 {
-                    Mod.Log.Trace?.Write($"Lowest Hit Chance cache hit for {cWeapon} -> {toHitFromPosition}");
+                    Mod.Log.Trace?.Log($"Lowest Hit Chance cache hit for {cWeapon} -> {toHitFromPosition}");
                 }
                 else
                 {
-                    Mod.Log.Trace?.Write($"Lowest Hit Chance cache miss for {cWeapon}, calculating");
+                    Mod.Log.Trace?.Log($"Lowest Hit Chance cache miss for {cWeapon}, calculating");
                     cWeapon.ApplyAmmoMode();
                     toHitFromPosition = cWeapon.First.GetToHitFromPosition(target, 1, attackPosition, targetPosition, true, targetIsEvasive, false);
                     cWeapon.RestoreBaseAmmoMode();
@@ -81,17 +81,17 @@ namespace CleverGirl.Helper {
                 bool isArtillery = cWeapon.First.IsArtillery();
                 if (damageEVCache.TryGetValue(cWeapon, out var expectedDamage))
                 {
-                        Mod.Log.Trace?.Write($"Expected Damage cache hit for {cWeapon} -> {expectedDamage}");
+                        Mod.Log.Trace?.Log($"Expected Damage cache hit for {cWeapon} -> {expectedDamage}");
                 }
                 else
                 {
-                    Mod.Log.Trace?.Write($"Expected Damage cache miss for {cWeapon}, calculating");
+                    Mod.Log.Trace?.Log($"Expected Damage cache miss for {cWeapon}, calculating");
                     cWeapon.ApplyAmmoMode();
                     expectedDamage = CalculateWeaponDamageEV(cWeapon, unitForBVContext.BehaviorTree, attackParams, unit, attackPosition, target, targetPosition);
                     cWeapon.RestoreBaseAmmoMode();
                     if (expectedDamage < 0)
                     {
-                        Mod.Log.Warn?.Write($" NEGATIVE EXPECTED DAMAGE: {expectedDamage}");
+                        Mod.Log.Warning?.Log($" NEGATIVE EXPECTED DAMAGE: {expectedDamage}");
                     }
 
                     damageEVCache.Add(cWeapon, expectedDamage);
@@ -105,16 +105,16 @@ namespace CleverGirl.Helper {
 
             if (artilleryDamage == 0)
             {
-                Mod.Log.Trace?.Write($"Expected damage for attack is {standardDamage} with blowQualityMultiplier {blowQualityMultiplier}");
+                Mod.Log.Trace?.Log($"Expected damage for attack is {standardDamage} with blowQualityMultiplier {blowQualityMultiplier}");
             }
             else
             {
-                Mod.Log.Trace?.Write($"Expected damage for attack is standard: {standardDamage} artillery: {artilleryDamage}  blowQualityMultiplier: {blowQualityMultiplier}");
+                Mod.Log.Trace?.Log($"Expected damage for attack is standard: {standardDamage} artillery: {artilleryDamage}  blowQualityMultiplier: {blowQualityMultiplier}");
             }
 
             if (artilleryDamage * Mod.Config.PrioritizeArtilleryDamageRatio > standardDamage)
             {
-                Mod.Log.Debug?.Write($"-- Picking artillery attack since expected damage for artillery attack {artilleryDamage} x ratio {Mod.Config.PrioritizeArtilleryDamageRatio} is more than standard [{standardDamage}]");
+                Mod.Log.Debug?.Log($"-- Picking artillery attack since expected damage for artillery attack {artilleryDamage} x ratio {Mod.Config.PrioritizeArtilleryDamageRatio} is more than standard [{standardDamage}]");
                 isArtilleryAttack = true;
                 return artilleryDamage;
             }
@@ -170,7 +170,7 @@ namespace CleverGirl.Helper {
                     // Breaching shot is assumed to auto-hit... why?
                     toHitFromPos = 1f;
                 }
-                Mod.Log.Debug?.Write($"Evaluating weapon: {cWeapon.First.Name} using ammoMode:{cWeapon.ammoModePair} with toHitFromPos:{toHitFromPos}");
+                Mod.Log.Debug?.Log($"Evaluating weapon: {cWeapon.First.Name} using ammoMode:{cWeapon.ammoModePair} with toHitFromPos:{toHitFromPos}");
 
                 float heatToDamRatio = BehaviorHelper.GetBehaviorVariableValue(bTree, BehaviorVariableName.Float_HeatToDamageRatio).FloatVal;
                 float stabToDamRatio = BehaviorHelper.GetBehaviorVariableValue(bTree, BehaviorVariableName.Float_UnsteadinessToVirtualDamageConversionRatio).FloatVal;
@@ -184,17 +184,17 @@ namespace CleverGirl.Helper {
                     float evasiveMeleeMulti = BehaviorHelper.GetBehaviorVariableValue(bTree, BehaviorVariableName.Float_MeleeBonusMultiplierWhenAttackingEvasiveTargets).FloatVal;
                     if (attackParams.TargetIsEvasive) { meleeStatusWeights += evasiveMeleeMulti; }
                 }
-                Mod.Log.Debug?.Write($"Melee status weight calculated as: {meleeStatusWeights}");
+                Mod.Log.Debug?.Log($"Melee status weight calculated as: {meleeStatusWeights}");
 
                 float weaponDamageEV = DetermineDamage(cWeapon, attackParams, attacker, attackerPos, target, heatToDamRatio, stabToDamRatio);
                 float aggregateDamageEV = weaponDamageEV * cWeapon.WeaponsCondensedCount;
-                Mod.Log.Debug?.Write($"Aggregate EV = {aggregateDamageEV} == damage: {weaponDamageEV} * weaponsCondensed: {cWeapon.WeaponsCondensedCount}");
+                Mod.Log.Debug?.Log($"Aggregate EV = {aggregateDamageEV} == damage: {weaponDamageEV} * weaponsCondensed: {cWeapon.WeaponsCondensedCount}");
 
                 return aggregateDamageEV;
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Failed to calculate weapon damageEV!");
+                Mod.Log.Error?.Log("Failed to calculate weapon damageEV!", e);
                 return 0f;
             }
         }
@@ -203,7 +203,7 @@ namespace CleverGirl.Helper {
         private static float DetermineDamage(CondensedWeaponAmmoMode cWeapon, AttackParams attackParams, AbstractActor attacker, Vector3 attackerPos, 
             ICombatant target, float heatToDamRatio, float stabToDamRatio)
         {
-            Mod.Log.Debug?.Write($"Calculating damage prediction for weapon: {cWeapon.First.UIName} for mode: {cWeapon.ammoModePair.modeId} with ammo: {cWeapon.ammoModePair.ammoId} from attacker: {attacker.DistinctId()} to target: {target.DistinctId()} at distance {Vector3.Distance(target.CurrentPosition,attacker.CurrentPosition)}");
+            Mod.Log.Debug?.Log($"Calculating damage prediction for weapon: {cWeapon.First.UIName} for mode: {cWeapon.ammoModePair.modeId} with ammo: {cWeapon.ammoModePair.ammoId} from attacker: {attacker.DistinctId()} to target: {target.DistinctId()} at distance {Vector3.Distance(target.CurrentPosition,attacker.CurrentPosition)}");
             WeaponFirePredictedEffect weaponFirePredictedEffect = cWeapon.First.CalcPredictedEffect(attackerPos, target);
 
             float enemyDamage = 0f, alliedDamage = 0f, neutralDamage = 0f;
@@ -211,7 +211,7 @@ namespace CleverGirl.Helper {
             {
                 if (dpr == null)
                 {
-                    Mod.Log.Debug?.Write($"  DPR was null, skipping!");
+                    Mod.Log.Debug?.Log($"  DPR was null, skipping!");
                     continue;
                 }
 
@@ -236,7 +236,7 @@ namespace CleverGirl.Helper {
 
                 if (weaponFirePredictedEffect.DamageOnJamm && weaponFirePredictedEffect.JammChance != 0f)
                 {
-                    Mod.Log.Debug?.Write($" - Weapon will damage on jam, reducing EV by 1 - {weaponFirePredictedEffect.JammChance}.");
+                    Mod.Log.Debug?.Log($" - Weapon will damage on jam, reducing EV by 1 - {weaponFirePredictedEffect.JammChance}.");
                     dprEV *= (1.0f - weaponFirePredictedEffect.JammChance);
                 }
 
@@ -244,7 +244,7 @@ namespace CleverGirl.Helper {
                 //float armorReduction = 0f;
                 //foreach (AmmunitionBox aBox in cWeapon.First.ammoBoxes)
                 //{
-                //    //Mod.Log.Debug?.Write($" -- Checking ammo box defId: {aBox.mechComponentRef.ComponentDefID}");
+                //    //Mod.Log.Debug?.Log($" -- Checking ammo box defId: {aBox.mechComponentRef.ComponentDefID}");
                 //    if (aBox.componentDef.Is<CleverGirlComponent>(out CleverGirlComponent cgComp) && cgComp.ArmorDamageReduction != 0)
                 //    {
                 //        armorReduction = cgComp.ArmorDamageReduction;
@@ -252,7 +252,7 @@ namespace CleverGirl.Helper {
                 //}
                 //if (armorReduction != 0f)
                 //{
-                //    Mod.Log.Debug?.Write($" -- APPLY DAMAGE REDUCTION OF: {armorReduction}");
+                //    Mod.Log.Debug?.Log($" -- APPLY DAMAGE REDUCTION OF: {armorReduction}");
                 //}
 
                 // TODO: AMS provides a shield to allies
@@ -280,7 +280,7 @@ namespace CleverGirl.Helper {
             }
 
             float damageEV = enemyDamage + neutralDamage - (alliedDamage * Mod.Config.Weights.FriendlyDamageMulti);
-            Mod.Log.Debug?.Write($" - DONE Calculating damage prediction for weapon: {cWeapon.First.UIName} for mode: {cWeapon.ammoModePair.modeId} with ammo: {cWeapon.ammoModePair.ammoId}");
+            Mod.Log.Debug?.Log($" - DONE Calculating damage prediction for weapon: {cWeapon.First.UIName} for mode: {cWeapon.ammoModePair.modeId} with ammo: {cWeapon.ammoModePair.ammoId}");
             return damageEV;
         }
 
@@ -289,13 +289,13 @@ namespace CleverGirl.Helper {
             AbstractActor targetActor = targetCombatant as AbstractActor;
             if (targetActor == null)
             {
-                Mod.Log.Debug?.Write($" Target {targetCombatant.DistinctId()} is not an actor, cannot DFA");
+                Mod.Log.Debug?.Log($" Target {targetCombatant.DistinctId()} is not an actor, cannot DFA");
                 return false;
             }
 
             if (!attacker.CanDFATargetFromPosition(targetActor, attacker.CurrentPosition))
             {
-                Mod.Log.Debug?.Write($"Attacker cannot DFA from currentPosition.");
+                Mod.Log.Debug?.Log($"Attacker cannot DFA from currentPosition.");
                 return false;
             }
 
@@ -308,13 +308,13 @@ namespace CleverGirl.Helper {
             float ownMaxLegDam = BehaviorHelper.GetCachedBehaviorVariableValue(attacker.BehaviorTree, BehaviorVariableName.Float_OwnMaxLegDamageForDFAAttack).FloatVal;
             if (attackerLegDamage >= ownMaxLegDam)
             {
-                Mod.Log.Debug?.Write($"Attack will damage own legs too much - skipping DFA! Self leg damage: {attackerLegDamage} >= OwnMaxLegDamageForDFAAttack BehVar: {ownMaxLegDam}");
+                Mod.Log.Debug?.Log($"Attack will damage own legs too much - skipping DFA! Self leg damage: {attackerLegDamage} >= OwnMaxLegDamageForDFAAttack BehVar: {ownMaxLegDam}");
                 return false;
             }
 
             float existingTargetDam = BehaviorHelper.GetCachedBehaviorVariableValue(attacker.BehaviorTree, BehaviorVariableName.Float_ExistingTargetDamageForDFAAttack).FloatVal;
             float maxTargetDam = AttackEvaluator.MaxDamageLevel(attacker, targetActor);
-            Mod.Log.Debug?.Write($"Returning {maxTargetDam >= existingTargetDam} as maxTargetDamage: {maxTargetDam} >= ExistingTargetDamageForDFAAttack BehVar: {existingTargetDam}");
+            Mod.Log.Debug?.Log($"Returning {maxTargetDam >= existingTargetDam} as maxTargetDamage: {maxTargetDam} >= ExistingTargetDamageForDFAAttack BehVar: {existingTargetDam}");
             return maxTargetDam >= existingTargetDam;
         }
 

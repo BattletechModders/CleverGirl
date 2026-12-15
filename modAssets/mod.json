@@ -1,29 +1,17 @@
 {
-    "Name": "CleverGirl",
-    "Enabled": true,
-    "Version": "2.0.0",
-    "Description": "Provides little nudges for the AI",
-    "Author": "IceRaptor",
-    "Website": "https://github.com/IceRaptor/CleverGirl",
-    "Contact": "",
-    "DLL": "CleverGirl.dll",
-    "DLLEntryPoint": "CleverGirl.Mod.Init",	
-    "DependsOn" : [ "IRBTModUtils", "Custom Ammo Categories", "CustomComponents", "CBTBehaviorsEnhanced" ],
-    "OptionallyDependsOn" :  [  ],
-    "Settings": {
-        "Debug" : true,
-        "Trace" : false,
-        "Profile" : false,
-        "UseCBTBEMelee" : true,
-		"SimplifiedAmmoModeOperationThreshold":  40,
-        "AttemptReducingOverheatSolutions": false,
-		"RestrictFiringModeToFlyingTargets": [],
-        "Weights" : {
-            "FriendlyDamageMulti" : 2.0,
-            "PunchbotDamageMulti" : 2.0,
-            "OneShotMinimumToHit" : 0.4
-        },		
-        "NoMeleeWeaponCategory": "NeverMelee",
-        "PrioritizeArtilleryDamageRatio": 0.3
-    }
+  "Name": "CleverGirl",
+  "Enabled": true,
+  "Version": "2.5.0",
+  "Description": "Provides little nudges for the AI",
+  "Author": "IceRaptor",
+  "Website": "https://github.com/IceRaptor/CleverGirl",
+  "Contact": "",
+  "DLL": "CleverGirl.dll",
+  "DependsOn": [
+    "IRBTModUtils"
+  ],
+  "OptionallyDependsOn": [
+    "Custom Ammo Categories",
+    "CustomComponents"
+  ]
 }
