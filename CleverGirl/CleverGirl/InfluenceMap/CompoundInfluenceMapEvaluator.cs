@@ -22,19 +22,10 @@ namespace CleverGirl.InfluenceMap
 			// Set the unit field, which is used by most methods
 			this.unit = hbsIME.unit;
 
-			Mod.Log.Info?.Log($"Initializing the evaluation");
 			yield return ControlFlow.Call(Eval_Initialize());
-
-			Mod.Log.Info?.Log($"Evaluating position factors");
 			yield return ControlFlow.Call(Eval_PositionalFactors());
-
-			Mod.Log.Info?.Log($"Evaluating hostile factors");
 			yield return ControlFlow.Call(Eval_HostileFactors());
-
-			Mod.Log.Info?.Log($"Evaluating ally factors");
 			yield return ControlFlow.Call(Eval_AllyFactors());
-
-			Mod.Log.Info?.Log($"Applying sprint scaling");
 			yield return ControlFlow.Call(Apply_SprintScaling());
 
 			hbsIME.expectedDamageFactor.LogEvaluation();
@@ -47,81 +38,56 @@ namespace CleverGirl.InfluenceMap
 		// Prep the influence map to be evaluated
 		private IEnumerable<Instruction> Eval_Initialize()
 		{
-			try
-            {
+            Mod.Log.Trace?.Log($"CompoundInfluenceMapEvaluator::Eval_Initialize - entered");
 
-				Mod.Log.Info?.Log($"Resetting the workspace");
+            if (unit == null || unit.BehaviorTree == null || unit.BehaviorTree.movementCandidateLocations == null || unit.BehaviorTree.movementCandidateLocations.Count == 0)
+            {
+                yield return null; // Nothing to do
+            }
+
+            try
+            {
+				Mod.Log.Trace?.Log($"Resetting the workspace");
 				hbsIME.ResetWorkspace();
 
-				Mod.Log.Info?.Log($"Evaluating {unit?.BehaviorTree?.movementCandidateLocations.Count} locations");
-				for (int i = 0; i < unit.BehaviorTree.movementCandidateLocations.Count; i++)
-				{
-					if (!hbsIME.IsMovementCandidateLocationReachable(unit, unit.BehaviorTree.movementCandidateLocations[i]))
-					{
-						continue;
-					}
+				Mod.Log.Debug?.Log($"Evaluating {unit?.BehaviorTree?.movementCandidateLocations.Count} locations");
+				foreach (MoveDestination moveDestination in unit.BehaviorTree.movementCandidateLocations)
+                {
 
-					MoveDestination moveDestination = unit.BehaviorTree.movementCandidateLocations[i];
-					PathNode pathNode = moveDestination.PathNode;
-					float num = PathingUtil.FloatAngleFrom8Angle(pathNode.Angle);
-					float num2 = 0f;
-					AbstractActor abstractActor = null;
-					MeleeMoveDestination meleeMoveDestination = moveDestination as MeleeMoveDestination;
-					if (meleeMoveDestination != null)
-					{
-						abstractActor = meleeMoveDestination.Target;
-					}
+                    if (!hbsIME.IsMovementCandidateLocationReachable(unit, moveDestination))
+                    {
+                        continue;
+                    }
 
-					switch (unit.BehaviorTree.movementCandidateLocations[i].MoveType)
-					{
-						case MoveType.Walking:
-							num2 = unit.MaxWalkDistance;
-							break;
-						case MoveType.Sprinting:
-							num2 = unit.MaxSprintDistance;
-							break;
-						case MoveType.Backward:
-							num2 = unit.MaxBackwardDistance;
-							break;
-						case MoveType.Jumping:
-							{
-								Mech mech2 = unit as Mech;
-								if (mech2 != null)
-								{
-									num2 = mech2.JumpDistance;
-								}
-								break;
-							}
-						case MoveType.Melee:
-							{
-								Mech mech = unit as Mech;
-								if (mech != null)
-								{
-									num2 = mech.MaxMeleeEngageRangeDistance;
-								}
-								break;
-							}
-					}
+                    AbstractActor abstractActor = null;
+                    if (moveDestination is MeleeMoveDestination meleeMoveDestination)
+                    {
+                        abstractActor = meleeMoveDestination.Target;
+                    }
 
-					float num3 = Mathf.Min(unit.Pathing.GetAngleAvailable(num2 - pathNode.CostToThisNode), 180f);
-					float floatVal = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, BehaviorVariableName.Float_AngularSelectionResolution).FloatVal;
-					if (abstractActor == null)
-					{
-						for (float num4 = 0f; num4 < num3; num4 += floatVal)
-						{
-							hbsIME.WorkspacePushPathNodeAngle(pathNode, num + num4, unit.BehaviorTree.movementCandidateLocations[i].MoveType, null);
-							if (num4 > 0f)
-							{
-								hbsIME.WorkspacePushPathNodeAngle(pathNode, num - num4, unit.BehaviorTree.movementCandidateLocations[i].MoveType, null);
-							}
-						}
-					}
-					else
-					{
-						hbsIME.WorkspacePushPathNodeAngle(pathNode, num, unit.BehaviorTree.movementCandidateLocations[i].MoveType, abstractActor);
-					}
-				}
+                    PathNode pathNode = moveDestination.PathNode;
+					float moveDistance = CalcMaxMoveDistance(moveDestination, unit);
 
+                    float minAngleAvailable = Mathf.Min(unit.Pathing.GetAngleAvailable(moveDistance - pathNode.CostToThisNode), 180f);
+                    float angularSelectionResolution = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, BehaviorVariableName.Float_AngularSelectionResolution).FloatVal;
+                    float pathNodeAngle = PathingUtil.FloatAngleFrom8Angle(pathNode.Angle);
+                    if (abstractActor == null)
+                    {
+                        for (float angle = 0f; angle < minAngleAvailable; angle += angularSelectionResolution)
+                        {
+                            hbsIME.WorkspacePushPathNodeAngle(pathNode, pathNodeAngle + angle, moveDestination.MoveType, null);
+                            if (angle > 0f)
+                            {
+                                hbsIME.WorkspacePushPathNodeAngle(pathNode, pathNodeAngle - angle, moveDestination.MoveType, null);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        hbsIME.WorkspacePushPathNodeAngle(pathNode, pathNodeAngle, moveDestination.MoveType, abstractActor);
+                    }
+
+                }
 			}
 			catch (Exception e)
             {
@@ -131,20 +97,48 @@ namespace CleverGirl.InfluenceMap
 			yield return null;
 		}
 
-		// Evaluate position data
-		private IEnumerable<Instruction> Eval_PositionalFactors()
+        private float CalcMaxMoveDistance(MoveDestination moveDestination, AbstractActor actor)
+        {
+			Mech mech = unit as Mech;
+			float maxMove = 0f;
+            switch (moveDestination.MoveType)
+            {
+                case MoveType.Walking:
+                    maxMove = unit.MaxWalkDistance;
+					break;
+                case MoveType.Sprinting:
+                    maxMove = unit.MaxSprintDistance;
+					break;
+                case MoveType.Backward:
+                    maxMove = unit.MaxBackwardDistance;
+					break;
+                case MoveType.Jumping:
+					maxMove = mech != null ? mech.JumpDistance : 0;
+                    break;
+                case MoveType.Melee:
+                    maxMove = mech != null ? mech.MaxMeleeEngageRangeDistance : 0;
+					break;
+            }
+
+			return maxMove;
+        }
+
+        // Evaluate position data
+        private IEnumerable<Instruction> Eval_PositionalFactors()
 		{
-			int workspaceIndex = 0;
+            Mod.Log.Trace?.Log($"CompoundInfluenceMapEvaluator::Eval_PositionalFactors - entered");
+
+			// Reset the acculumulator on all workspace entries
+            int workspaceIndex = 0;
 			while (workspaceIndex < hbsIME.firstFreeWorkspaceEvaluationEntryIndex)
 			{
 				hbsIME.WorkspaceEvaluationEntries[workspaceIndex].RegularMoveAccumulator = 0f;
 				hbsIME.WorkspaceEvaluationEntries[workspaceIndex].SprintMoveAccumulator = 0f;
-				int num = workspaceIndex + 1;
-				workspaceIndex = num;
+				workspaceIndex = workspaceIndex + 1;
 			}
 
 			InfluenceMapPositionFactor[] positionalFactors = hbsIME.positionalFactors;
-			Mod.Log.Info?.Log($"Evaluating {positionalFactors.Length} position factors");
+			Mod.Log.Debug?.Log($"Evaluating {positionalFactors.Length} position factors");
 
 			int posFactorIndex = 0;
 			while (posFactorIndex < positionalFactors.Length)
@@ -156,13 +150,13 @@ namespace CleverGirl.InfluenceMap
                 CustomInfluenceMapPositionFactor customFactor = factor as CustomInfluenceMapPositionFactor;
 				if (customFactor != null)
 				{
-					Mod.Log.Info?.Log($"Fetching weights for custom factor: {customFactor.Name}");
+					Mod.Log.Debug?.Log($"Fetching weights for custom factor: {customFactor.Name}");
 					regularWeight = customFactor.GetRegularMoveWeight(unit);
 					sprintWeight = customFactor.GetSprintMoveWeight(unit);
 				}
 
                 int num;
-				if (regularWeight != 0f && sprintWeight != 0f)
+				if (regularWeight != 0f || sprintWeight != 0f)
 				{
 					float minValue = float.MaxValue;
 					float maxValue = float.MinValue;
@@ -182,15 +176,13 @@ namespace CleverGirl.InfluenceMap
 						}
 						else
 						{
-							using (Dictionary<MoveType, PathNode>.KeyCollection.Enumerator enumerator = workspaceEvaluationEntry.PathNodes.Keys.GetEnumerator())
-							{
-								if (enumerator.MoveNext())
-								{
-									MoveType current = enumerator.Current;
-									pathNode = workspaceEvaluationEntry.PathNodes[current];
-								}
-							}
-						}
+                            using Dictionary<MoveType, PathNode>.KeyCollection.Enumerator enumerator = workspaceEvaluationEntry.PathNodes.Keys.GetEnumerator();
+                            if (enumerator.MoveNext())
+                            {
+                                MoveType current = enumerator.Current;
+                                pathNode = workspaceEvaluationEntry.PathNodes[current];
+                            }
+                        }
 
 						float a = (workspaceEvaluationEntry.FactorValue = factor.EvaluateInfluenceMapFactorAtPosition(unit, workspaceEvaluationEntry.Position, workspaceEvaluationEntry.Angle, moveType, pathNode));
 						minValue = Mathf.Min(a, minValue);
@@ -212,19 +204,19 @@ namespace CleverGirl.InfluenceMap
 						{
 							WorkspaceEvaluationEntry workspaceEvaluationEntry2 = hbsIME.WorkspaceEvaluationEntries[workspaceIndex];
 							float factorValue = workspaceEvaluationEntry2.FactorValue;
-                            float num2 = (factorValue - minValue) / (maxValue - minValue);
+                            float factorRatio = (factorValue - minValue) / (maxValue - minValue);
 							if (customFactor != null)
                             {
                                 if (customFactor.IgnoreFactorNormalization)
                                 {
-                                    num2 = factorValue;
+                                    factorRatio = factorValue;
                                 }
                             }
-                            float num3 = num2 * regularWeight;
-							float num4 = num2 * sprintWeight;
-							workspaceEvaluationEntry2.ValuesByFactorName[factor.GetRegularMoveWeightBVName().ToString()] = new EvaluationDebugLogRecord(factorValue, num2, num3, regularWeight, num4, sprintWeight);
-							hbsIME.WorkspaceEvaluationEntries[workspaceIndex].RegularMoveAccumulator += num3;
-							hbsIME.WorkspaceEvaluationEntries[workspaceIndex].SprintMoveAccumulator += num4;
+                            float regularWeightRatio = factorRatio * regularWeight;
+							float springWeightRatio = factorRatio * sprintWeight;
+							workspaceEvaluationEntry2.ValuesByFactorName[factor.GetRegularMoveWeightBVName().ToString()] = new EvaluationDebugLogRecord(factorValue, factorRatio, regularWeightRatio, regularWeight, springWeightRatio, sprintWeight);
+							hbsIME.WorkspaceEvaluationEntries[workspaceIndex].RegularMoveAccumulator += regularWeightRatio;
+							hbsIME.WorkspaceEvaluationEntries[workspaceIndex].SprintMoveAccumulator += springWeightRatio;
 							num = workspaceIndex + 1;
 						}
 						yield return null;
@@ -239,8 +231,9 @@ namespace CleverGirl.InfluenceMap
 		// Factors based upon opposing units
 		private IEnumerable<Instruction> Eval_HostileFactors()
 		{
+            Mod.Log.Trace?.Log($"CompoundInfluenceMapEvaluator::Eval_HostileFactors - entered");
 
-			for (int i = 0; i < unit.BehaviorTree.enemyUnits.Count; i++)
+            for (int i = 0; i < unit.BehaviorTree.enemyUnits.Count; i++)
 			{
 				(unit.BehaviorTree.enemyUnits[i] as AbstractActor)?.EvaluateExpectedArmor();
 			}
@@ -248,17 +241,17 @@ namespace CleverGirl.InfluenceMap
 			yield return null;
 
 			int intVal = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, BehaviorVariableName.Int_HostileInfluenceCount).IntVal;
-			List<ICombatant> hostiles = getNClosestCombatants(unit.BehaviorTree.enemyUnits, intVal);
-			AIUtil.LogAI($"evaluating vs {hostiles.Count} hostiles");
+			List<ICombatant> hostiles = GetNClosestCombatants(unit.BehaviorTree.enemyUnits, intVal);
+			Mod.Log.Debug?.Log($"evaluating vs {hostiles.Count} hostiles");
 
 			InfluenceMapHostileFactor[] hostileFactors = hbsIME.hostileFactors;
-			Mod.Log.Info?.Log($"Evaluating {hostileFactors.Length} hostile factors");
+			Mod.Log.Debug?.Log($"Evaluating {hostileFactors.Length} hostile factors");
 
 			int hostileFactorIndex = 0;
 			while (hostileFactorIndex < hostileFactors.Length)
 			{
 				InfluenceMapHostileFactor factor = hostileFactors[hostileFactorIndex];
-				Debug.Log("evaluating " + factor.Name);
+				Mod.Log.Debug?.Log("evaluating " + factor.Name);
 				bool specialLogging = false;
 				if (factor.Name == "prefer lower damage from hostiles")
 				{
@@ -270,13 +263,13 @@ namespace CleverGirl.InfluenceMap
                 CustomInfluenceMapHostileFactor customFactor = factor as CustomInfluenceMapHostileFactor;
 				if (customFactor != null)
 				{
-					Mod.Log.Info?.Log($"Fetching weights for custom factor: {customFactor.Name}");
+					Mod.Log.Debug?.Log($"Fetching weights for custom factor: {customFactor.Name}");
 					regularMoveWeight = customFactor.GetRegularMoveWeight(unit);
 					sprintMoveWeight = customFactor.GetSprintMoveWeight(unit);
 				}
 
                 int num2;
-				if (regularMoveWeight != 0f && sprintMoveWeight != 0f)
+				if (regularMoveWeight != 0f || sprintMoveWeight != 0f)
 				{
 					float minValue = float.MaxValue;
 					float maxValue = float.MinValue;
@@ -302,8 +295,8 @@ namespace CleverGirl.InfluenceMap
 					}
 					if (specialLogging)
 					{
-						Debug.Log("minVal: " + minValue);
-						Debug.Log("maxVal: " + maxValue);
+						Mod.Log.Trace?.Log("minVal: " + minValue);
+						Mod.Log.Trace?.Log("maxVal: " + maxValue);
 					}
 					if (minValue >= maxValue)
 					{
@@ -341,26 +334,27 @@ namespace CleverGirl.InfluenceMap
 		// Factors based upon our allies
 		private IEnumerable<Instruction> Eval_AllyFactors()
 		{
+            Mod.Log.Trace?.Log($"CompoundInfluenceMapEvaluator::Eval_AllyFactors - entered");
 
-			int intVal = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, BehaviorVariableName.Int_AllyInfluenceCount).IntVal;
-			List<ICombatant> allies = getNClosestCombatants(unit.BehaviorTree.GetAllyUnits().ConvertAll((Converter<AbstractActor, ICombatant>)((AbstractActor X) => X)), intVal);
-			AIUtil.LogAI($"evaluating vs {allies.Count} allies");
+            int intVal = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, BehaviorVariableName.Int_AllyInfluenceCount).IntVal;
+			List<ICombatant> allies = GetNClosestCombatants(unit.BehaviorTree.GetAllyUnits().ConvertAll((Converter<AbstractActor, ICombatant>)((AbstractActor X) => X)), intVal);
+			Mod.Log.Debug?.Log($"evaluating vs {allies.Count} allies");
 
 			InfluenceMapAllyFactor[] allyFactors = hbsIME.allyFactors;
-			Mod.Log.Info?.Log($"Evaluating {allyFactors.Length} ally factors");
+			Mod.Log.Debug?.Log($"Evaluating {allyFactors.Length} ally factors");
 
 			int allyFactorIndex = 0;
 			while (allyFactorIndex < allyFactors.Length)
 			{
 				InfluenceMapAllyFactor factor = allyFactors[allyFactorIndex];
-				AIUtil.LogAI("evaluating " + factor.Name);
+                Mod.Log.Debug?.Log("evaluating " + factor.Name);
 
 				float regularMoveWeight = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, factor.GetRegularMoveWeightBVName()).FloatVal;
 				float sprintMoveWeight = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, factor.GetSprintMoveWeightBVName()).FloatVal;
                 CustomInfluenceMapAllyFactor customFactor = factor as CustomInfluenceMapAllyFactor;
 				if (customFactor != null)
 				{
-					Mod.Log.Info?.Log($"Fetching weights for custom factor: {customFactor.Name}");
+                    Mod.Log.Debug?.Log($"Fetching weights for custom factor: {customFactor.Name}");
 					regularMoveWeight = customFactor.GetRegularMoveWeight(unit);
 					sprintMoveWeight = customFactor.GetSprintMoveWeight(unit);
 				}
@@ -422,8 +416,9 @@ namespace CleverGirl.InfluenceMap
 
 		private IEnumerable<Instruction> Apply_SprintScaling()
 		{
+            Mod.Log.Trace?.Log($"CompoundInfluenceMapEvaluator::Apply_SprintScaling - entered");
 
-			float sprintBiasMult = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, BehaviorVariableName.Float_SprintWeightBiasMultiplicative).FloatVal;
+            float sprintBiasMult = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, BehaviorVariableName.Float_SprintWeightBiasMultiplicative).FloatVal;
 			float sprintBiasAdd = BehaviorHelper.GetBehaviorVariableValue(unit.BehaviorTree, BehaviorVariableName.Float_SprintWeightBiasAdditive).FloatVal;
 			float sprintHysteresisLevel = unit.BehaviorTree.GetSprintHysteresisLevel();
 			if (unit.BehaviorTree.HasPriorityTargets() && unit.BehaviorTree.IsOutsideProximityTargetDistance())
@@ -462,11 +457,11 @@ namespace CleverGirl.InfluenceMap
 			}
 		}
 
-		private List<ICombatant> getNClosestCombatants(List<ICombatant> combatants, int count)
+        private List<ICombatant> GetNClosestCombatants(List<ICombatant> combatants, int count)
 		{
 			if (combatants.Count > count)
 			{
-				CombatantDistanceComparer comparer = new CombatantDistanceComparer(unit);
+                CombatantDistanceComparer comparer = new(unit);
 				combatants.Sort(comparer);
 				combatants.RemoveRange(count, combatants.Count - count);
 			}
